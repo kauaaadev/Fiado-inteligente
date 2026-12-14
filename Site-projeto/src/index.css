@@ -51,8 +51,9 @@
 }
 
 body {
-  margin: 0;
-  padding: 0;
+  overflow: hidden; /* Bloqueia a rolagem vertical e horizontal */
+  height: 100%;     /* Garante que a tela ocupe exatos 100% da altura */
+  margin: 0;  
 }
 
 #root {
