@@ -1,6 +1,11 @@
 import { useState, useEffect } from 'react'
-import { supabase } from './supabase'
+import { supabase } from './services/supabase.js'
 import './App.css'
+import DebtCard from'./componets/DebtCard.jsx'
+import DebtForm from'./componets/DebtForm.jsx'
+import Header from'./components/Header.jsx'
+import Login from'./components/Login.jsx'
+import Dashbord from'./pages/Dahsbord.jsx'
 
 function App() {
   const [user, setUser] = useState(null)
