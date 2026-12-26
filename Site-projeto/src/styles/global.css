@@ -1,0 +1,76 @@
+:root {
+  --bg: #f4f1ea;
+  --bg-strong: #e7efe9;
+  --surface: #ffffff;
+  --ink: #173028;
+  --muted: #5d6f67;
+  --line: #d9e2dc;
+  --primary: #0f6b4c;
+  --primary-dark: #0b5139;
+  --primary-soft: #e5f4ed;
+  --gold: #b7791f;
+  --gold-soft: #fff4de;
+  --danger: #b42318;
+  --danger-soft: #fdecea;
+  --whatsapp: #128c7e;
+  --shadow: 0 18px 40px rgba(23, 48, 40, 0.08);
+  --radius: 18px;
+  --sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--sans);
+  color: var(--ink);
+  background:
+    radial-gradient(circle at top left, rgba(15, 107, 76, 0.12), transparent 32%),
+    linear-gradient(180deg, #f7f4ee 0%, var(--bg) 100%);
+}
+
+body.modal-aberto {
+  overflow: hidden;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+img {
+  max-width: 100%;
+}
+
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.92em;
+  background: rgba(15, 107, 76, 0.08);
+  padding: 0.1em 0.35em;
+  border-radius: 6px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
