@@ -1,93 +1,151 @@
-import { useState, useEffect } from 'react'
-import { supabase } from './services/supabase.js'
-import './App.css'
-import Login from './components/Login.jsx'
-import Dashboard from './pages/Dashboard.jsx'
+import { useEffect, useState } from 'react'
+import { Navigate, Route, Routes } from 'react-router-dom'
+import Login from './components/auth/Login.jsx'
+import ToastStack from './components/ui/ToastStack.jsx'
+import AppShell from './components/layout/AppShell.jsx'
+import ConfiguracaoPendente from './pages/ConfiguracaoPendente.jsx'
+import DividasPage from './pages/DividasPage.jsx'
+import ClientesPage from './pages/ClientesPage.jsx'
+import PaymentsPage from './pages/PaymentsPage.jsx'
+import { useAuth } from './hooks/useAuth.js'
+import { useFiado } from './hooks/useFiado.js'
+import { useBilling } from './hooks/useBilling.js'
+import { useToast } from './hooks/useToast.js'
+import { supabaseConfigurado } from './services/supabase.js'
+import { comPreview } from './utils/rotas.js'
+
+function previewAtivo() {
+  if (!import.meta.env.DEV) return false
+  return new URLSearchParams(window.location.search).get('preview') === '1'
+}
 
 function App() {
-  const [user, setUser] = useState(null)
-  const [email, setEmail] = useState('')
-  const [senha, setSenha] = useState('')
-  const [nome, setNome] = useState('')
-  const [produto, setProduto] = useState('')
-  const [valor, setValor] = useState('')
-  const [dividas, setDividas] = useState([])
+  const preview = previewAtivo()
+  const toast = useToast()
+  const auth = useAuth()
+  const [previewDados, setPreviewDados] = useState(null)
+  const [authCarregando, setAuthCarregando] = useState(false)
+  const [authErro, setAuthErro] = useState('')
+  const [authAviso, setAuthAviso] = useState('')
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => setUser(data.session?.user ?? null))
-    const { data } = supabase.auth.onAuthStateChange((_e, session) => setUser(session?.user ?? null))
-    return () => data.subscription.unsubscribe()
-  }, [])
+    if (!preview) return undefined
+    let ativo = true
+    if (import.meta.env.DEV) {
+      import('./preview/dadosExemplo.js').then((modulo) => {
+        if (!ativo) return
+        setPreviewDados({
+          user: modulo.usuarioExemplo,
+          dividas: modulo.dividasExemplo,
+          clientes: modulo.clientesExemplo,
+          cobranca: {
+            assinatura: modulo.assinaturaExemplo,
+            faturas: modulo.faturasExemplo,
+          },
+        })
+      })
+    }
+    return () => {
+      ativo = false
+    }
+  }, [preview])
 
-  useEffect(() => {
-    if (user) buscarDividas()
-  }, [user])
-
-  async function buscarDividas() {
-    const { data } = await supabase
-      .from('dividas')
-      .select('*')
-      .eq('user_id', user.id)
-      .order('id', { ascending: false })
-    setDividas(data || [])
-  }
-
-  async function cadastrarConta() {
-    const { error } = await supabase.auth.signUp({ email, password: senha })
-    if (error) alert(error.message)
-    else alert('Conta criada! Agora clica em Entrar')
-  }
-
-  async function entrar() {
-    const { error } = await supabase.auth.signInWithPassword({ email, password: senha })
-    if (error) alert(error.message)
-  }
+  const user = preview ? previewDados?.user : auth.user
+  const fiado = useFiado(user, preview ? previewDados : null)
+  const billing = useBilling(user, preview, preview ? previewDados?.cobranca : null)
+  const telaCarregando = preview ? !previewDados : auth.carregando
 
   async function sair() {
-    await supabase.auth.signOut()
-    setDividas([])
+    if (preview) {
+      window.location.assign('/')
+      return
+    }
+    await auth.sair()
   }
 
-  async function cadastrar() {
-    if (!nome || !produto || !valor) return alert('Preenche tudo!')
-    const { error } = await supabase.from('dividas').insert({ nome, produto, valor: Number(valor), data: new Date().toLocaleDateString(), user_id: user.id })
-    if (error) alert(error.message)
-    else { setNome(''); setProduto(''); setValor(''); buscarDividas() }
-  }
+  let conteudo = null
 
-  async function pagar(id) {
-    await supabase.from('dividas').delete().eq('id', id).eq('user_id', user.id)
-    buscarDividas()
-  }
-
-  if (!user) {
-    return (
+  if (!preview && !supabaseConfigurado) {
+    conteudo = <ConfiguracaoPendente />
+  } else if (telaCarregando) {
+    conteudo = (
+      <div className="tela-carregando">
+        <div className="spinner" />
+        <p>Carregando o Fiado Inteligente...</p>
+      </div>
+    )
+  } else if (!user) {
+    conteudo = (
       <Login
-        email={email}
-        senha={senha}
-        onEmailChange={e => setEmail(e.target.value)}
-        onSenhaChange={e => setSenha(e.target.value)}
-        onEntrar={entrar}
-        onCadastrarConta={cadastrarConta}
+        carregando={authCarregando}
+        erro={authErro}
+        aviso={authAviso}
+        onEntrar={async (email, senha) => {
+          setAuthCarregando(true)
+          setAuthErro('')
+          setAuthAviso('')
+          try {
+            await auth.entrar(email, senha)
+          } catch (error) {
+            setAuthErro(traduzirErroAuth(error.message))
+          } finally {
+            setAuthCarregando(false)
+          }
+        }}
+        onCadastrar={async (email, senha) => {
+          setAuthCarregando(true)
+          setAuthErro('')
+          setAuthAviso('')
+          try {
+            const data = await auth.cadastrar(email, senha)
+            if (data?.session) {
+              toast.mostrar('Conta criada. Você já pode usar o sistema.', 'sucesso')
+            } else {
+              setAuthAviso('Conta criada. Confirme o e-mail se o Supabase pedir e depois entre.')
+            }
+          } catch (error) {
+            setAuthErro(traduzirErroAuth(error.message))
+          } finally {
+            setAuthCarregando(false)
+          }
+        }}
       />
+    )
+  } else {
+    conteudo = (
+      <Routes>
+        <Route
+          element={<AppShell user={user} preview={preview} fiado={fiado} onSair={sair} />}
+        >
+          <Route path="/" element={<DividasPage fiado={fiado} billing={billing} toast={toast} preview={preview} />} />
+          <Route path="/clientes" element={<ClientesPage fiado={fiado} billing={billing} toast={toast} preview={preview} />} />
+          <Route
+            path="/pagamentos"
+            element={<PaymentsPage fiado={fiado} billing={billing} toast={toast} preview={preview} />}
+          />
+          <Route path="*" element={<Navigate to={comPreview('/', preview)} replace />} />
+        </Route>
+      </Routes>
     )
   }
 
   return (
-    <Dashboard
-      user={user}
-      nome={nome}
-      produto={produto}
-      valor={valor}
-      dividas={dividas}
-      onSair={sair}
-      onNomeChange={e => setNome(e.target.value)}
-      onProdutoChange={e => setProduto(e.target.value)}
-      onValorChange={e => setValor(e.target.value)}
-      onCadastrar={cadastrar}
-      onPagar={pagar}
-    />
+    <>
+      {conteudo}
+      <ToastStack toasts={toast.toasts} onRemover={toast.remover} />
+    </>
   )
+}
+
+function traduzirErroAuth(mensagem) {
+  const texto = String(mensagem || '').toLowerCase()
+  if (texto.includes('invalid login')) return 'E-mail ou senha incorretos.'
+  if (texto.includes('already registered') || texto.includes('already been registered')) {
+    return 'Este e-mail já está cadastrado. Tente entrar.'
+  }
+  if (texto.includes('email not confirmed')) return 'Confirme o e-mail antes de entrar.'
+  if (texto.includes('password')) return 'A senha não atende aos requisitos mínimos.'
+  return mensagem || 'Não foi possível autenticar agora.'
 }
 
 export default App

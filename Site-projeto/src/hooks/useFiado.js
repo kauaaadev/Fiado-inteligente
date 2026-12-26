@@ -1,0 +1,318 @@
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { detectarCapacidades } from '../services/schema.js'
+import {
+  atualizarDivida,
+  atualizarTelefoneDividas,
+  criarDivida,
+  excluirDivida,
+  listarDividas,
+  quitarDivida,
+  reabrirDivida,
+  registrarPagamento,
+} from '../services/dividas.js'
+import {
+  atualizarCliente,
+  criarCliente,
+  garantirCliente,
+  listarClientes,
+  montarClientesDerivados,
+} from '../services/clientes.js'
+import { parseValorMonetario } from '../utils/format.js'
+import { STATUS } from '../utils/dividas.js'
+
+const capacidadesIniciais = {
+  colunasCompletas: false,
+  tabelaClientes: false,
+}
+
+export function useFiado(user, previewDados) {
+  const [dividas, setDividas] = useState(previewDados?.dividas || [])
+  const [clientesSalvos, setClientesSalvos] = useState(previewDados?.clientes || [])
+  const [capacidades, setCapacidades] = useState(
+    previewDados
+      ? { colunasCompletas: true, tabelaClientes: true }
+      : capacidadesIniciais,
+  )
+  const [carregando, setCarregando] = useState(!previewDados)
+  const [erroCarga, setErroCarga] = useState('')
+
+  const clientes = useMemo(
+    () => montarClientesDerivados(dividas, clientesSalvos),
+    [dividas, clientesSalvos],
+  )
+
+  const recarregar = useCallback(async () => {
+    if (previewDados) {
+      setDividas(previewDados.dividas)
+      setClientesSalvos(previewDados.clientes)
+      setCapacidades({ colunasCompletas: true, tabelaClientes: true })
+      setCarregando(false)
+      return
+    }
+
+    if (!user) {
+      setDividas([])
+      setClientesSalvos([])
+      setCarregando(false)
+      return
+    }
+
+    setCarregando(true)
+    setErroCarga('')
+
+    try {
+      const caps = await detectarCapacidades()
+      setCapacidades(caps)
+
+      const listaDividas = await listarDividas(user.id)
+      setDividas(listaDividas)
+
+      if (caps.tabelaClientes) {
+        const listaClientes = await listarClientes(user.id)
+        setClientesSalvos(listaClientes)
+      } else {
+        setClientesSalvos([])
+      }
+    } catch (error) {
+      setErroCarga(error.message || 'Não foi possível carregar os dados.')
+    } finally {
+      setCarregando(false)
+    }
+  }, [previewDados, user])
+
+  useEffect(() => {
+    recarregar()
+  }, [recarregar])
+
+  async function salvarDivida(form, dividaAtual) {
+    const valor = parseValorMonetario(form.valor)
+    let clienteId = form.cliente_id || null
+
+    if (!previewDados && capacidades.tabelaClientes) {
+      const cliente = await garantirCliente(
+        {
+          nome: form.nome,
+          telefone: form.telefone,
+          observacao: '',
+          clienteId: form.cliente_id,
+        },
+        user.id,
+        clientesSalvos,
+      )
+      clienteId = cliente.id
+      setClientesSalvos((atuais) => {
+        const semAtual = atuais.filter((item) => item.id !== cliente.id)
+        return [...semAtual, cliente]
+      })
+    }
+
+    const payload = {
+      ...form,
+      nome: form.nome.trim(),
+      produto: form.produto.trim(),
+      valor,
+      cliente_id: clienteId,
+    }
+
+    if (previewDados) {
+      if (dividaAtual) {
+        setDividas((atuais) =>
+          atuais.map((item) =>
+            item.id === dividaAtual.id
+              ? { ...item, ...payload, valor_pago: Math.min(item.valor_pago || 0, valor) }
+              : item,
+          ),
+        )
+      } else {
+        setDividas((atuais) => [
+          {
+            id: Date.now(),
+            user_id: user.id,
+            status: STATUS.ABERTO,
+            valor_pago: 0,
+            pago_em: null,
+            created_at: new Date().toISOString(),
+            ...payload,
+          },
+          ...atuais,
+        ])
+      }
+      return
+    }
+
+    if (dividaAtual) {
+      await atualizarDivida(dividaAtual.id, payload, user.id, capacidades)
+    } else {
+      await criarDivida(payload, user.id, capacidades)
+    }
+    await recarregar()
+  }
+
+  async function abaterValor(divida, valorAbatido) {
+    const novoPago = (Number(divida.valor_pago) || 0) + Number(valorAbatido)
+
+    if (previewDados) {
+      setDividas((atuais) =>
+        atuais.map((item) => {
+          if (item.id !== divida.id) return item
+          const quitada = novoPago >= Number(item.valor)
+          return {
+            ...item,
+            valor_pago: Math.min(Number(item.valor), novoPago),
+            status: quitada ? STATUS.PAGO : STATUS.PARCIAL,
+            pago_em: quitada ? new Date().toISOString() : null,
+          }
+        }),
+      )
+      return
+    }
+
+    await registrarPagamento(divida, novoPago, user.id, capacidades)
+    await recarregar()
+  }
+
+  async function marcarComoPaga(divida) {
+    if (previewDados) {
+      setDividas((atuais) =>
+        atuais.map((item) =>
+          item.id === divida.id
+            ? {
+                ...item,
+                status: STATUS.PAGO,
+                valor_pago: item.valor,
+                pago_em: new Date().toISOString(),
+              }
+            : item,
+        ),
+      )
+      return
+    }
+
+    await quitarDivida(divida, user.id, capacidades)
+    await recarregar()
+  }
+
+  async function reabrir(divida) {
+    if (previewDados) {
+      setDividas((atuais) =>
+        atuais.map((item) =>
+          item.id === divida.id
+            ? { ...item, status: STATUS.ABERTO, valor_pago: 0, pago_em: null }
+            : item,
+        ),
+      )
+      return
+    }
+
+    await reabrirDivida(divida, user.id, capacidades)
+    await recarregar()
+  }
+
+  async function removerDivida(divida) {
+    if (previewDados) {
+      setDividas((atuais) => atuais.filter((item) => item.id !== divida.id))
+      return
+    }
+
+    await excluirDivida(divida.id, user.id)
+    await recarregar()
+  }
+
+  async function salvarCliente(form, clienteAtual) {
+    if (previewDados) {
+      if (clienteAtual && String(clienteAtual.id).startsWith('tmp-') === false && clienteAtual.origem !== 'divida') {
+        setClientesSalvos((atuais) =>
+          atuais.map((item) => (item.id === clienteAtual.id ? { ...item, ...form } : item)),
+        )
+      } else {
+        setClientesSalvos((atuais) => [
+          ...atuais,
+          { id: Date.now(), user_id: user.id, created_at: new Date().toISOString(), ...form },
+        ])
+      }
+      setDividas((atuais) =>
+        atuais.map((item) =>
+          item.nome === (clienteAtual?.nome || form.nome)
+            ? { ...item, nome: form.nome, telefone: form.telefone }
+            : item,
+        ),
+      )
+      return
+    }
+
+    if (!capacidades.tabelaClientes) {
+      const erro = new Error('MIGRACAO_PENDENTE')
+      erro.code = 'MIGRACAO_PENDENTE'
+      throw erro
+    }
+
+    if (clienteAtual?.origem === 'cadastro' || (clienteAtual?.id && !String(clienteAtual.id).startsWith('tmp-'))) {
+      await atualizarCliente(clienteAtual.id, form, user.id)
+    } else {
+      await criarCliente(form, user.id)
+    }
+
+    if (form.telefone) {
+      await atualizarTelefoneDividas(form.nome, form.telefone, user.id, capacidades)
+    }
+
+    await recarregar()
+  }
+
+  async function salvarTelefoneRapido(alvo, telefone) {
+    if (previewDados) {
+      setDividas((atuais) =>
+        atuais.map((item) =>
+          item.nome === alvo.nome || item.id === alvo.id ? { ...item, telefone } : item,
+        ),
+      )
+      setClientesSalvos((atuais) =>
+        atuais.map((item) => (item.nome === alvo.nome ? { ...item, telefone } : item)),
+      )
+      return
+    }
+
+    if (capacidades.tabelaClientes) {
+      await garantirCliente(
+        {
+          nome: alvo.nome,
+          telefone,
+          observacao: alvo.observacao || '',
+          clienteId: alvo.cliente_id || (alvo.origem === 'cadastro' ? alvo.id : null),
+        },
+        user.id,
+        clientesSalvos,
+      )
+    }
+
+    if (alvo.produto) {
+      await atualizarDivida(
+        alvo.id,
+        { ...alvo, telefone },
+        user.id,
+        capacidades,
+      )
+    } else {
+      await atualizarTelefoneDividas(alvo.nome, telefone, user.id, capacidades)
+    }
+
+    await recarregar()
+  }
+
+  return {
+    dividas,
+    clientes,
+    clientesSalvos,
+    capacidades,
+    carregando,
+    erroCarga,
+    recarregar,
+    salvarDivida,
+    abaterValor,
+    marcarComoPaga,
+    reabrir,
+    removerDivida,
+    salvarCliente,
+    salvarTelefoneRapido,
+  }
+}

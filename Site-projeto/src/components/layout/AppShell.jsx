@@ -1,0 +1,37 @@
+import { Outlet } from 'react-router-dom'
+import Header from './Header.jsx'
+import AppNav from './AppNav.jsx'
+import Banner from '../ui/Banner.jsx'
+
+function AppShell({ user, preview, fiado, onSair }) {
+  const migracaoPendente = !fiado.capacidades.colunasCompletas || !fiado.capacidades.tabelaClientes
+
+  return (
+    <div className="app-shell">
+      <Header email={user.email} onSair={onSair} preview={preview} />
+      <main className="conteudo">
+        {migracaoPendente && !preview ? (
+          <Banner titulo="Atualize o banco para liberar o sistema completo">
+            No SQL Editor do Supabase, execute o arquivo <code>supabase/migrations/0002_complete_mvp.sql</code>.
+            Enquanto isso, o aplicativo continua listando e cadastrando dívidas com os campos básicos.
+          </Banner>
+        ) : null}
+
+        {fiado.erroCarga ? (
+          <Banner titulo="Não foi possível carregar os dados">{fiado.erroCarga}</Banner>
+        ) : null}
+
+        <AppNav
+          preview={preview}
+          totais={{ dividas: fiado.dividas.length, clientes: fiado.clientes.length }}
+        />
+
+        <div className="pagina-spa">
+          <Outlet />
+        </div>
+      </main>
+    </div>
+  )
+}
+
+export default AppShell
