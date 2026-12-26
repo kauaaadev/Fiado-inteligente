@@ -1,18 +1,23 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
+import { Navigate, Route, Routes } from 'react-router-dom'
 import Login from './components/auth/Login.jsx'
 import ToastStack from './components/ui/ToastStack.jsx'
-import Dashboard from './pages/Dashboard.jsx'
+import AppShell from './components/layout/AppShell.jsx'
 import ConfiguracaoPendente from './pages/ConfiguracaoPendente.jsx'
+import DividasPage from './pages/DividasPage.jsx'
+import ClientesPage from './pages/ClientesPage.jsx'
+import PaymentsPage from './pages/PaymentsPage.jsx'
 import { useAuth } from './hooks/useAuth.js'
 import { useFiado } from './hooks/useFiado.js'
+import { useBilling } from './hooks/useBilling.js'
 import { useToast } from './hooks/useToast.js'
 import { supabaseConfigurado } from './services/supabase.js'
+import { comPreview } from './utils/rotas.js'
 
 function previewAtivo() {
   if (!import.meta.env.DEV) return false
   return new URLSearchParams(window.location.search).get('preview') === '1'
 }
-
 
 function App() {
   const preview = previewAtivo()
@@ -33,6 +38,10 @@ function App() {
           user: modulo.usuarioExemplo,
           dividas: modulo.dividasExemplo,
           clientes: modulo.clientesExemplo,
+          cobranca: {
+            assinatura: modulo.assinaturaExemplo,
+            faturas: modulo.faturasExemplo,
+          },
         })
       })
     }
@@ -43,78 +52,82 @@ function App() {
 
   const user = preview ? previewDados?.user : auth.user
   const fiado = useFiado(user, preview ? previewDados : null)
-
+  const billing = useBilling(user, preview, preview ? previewDados?.cobranca : null)
   const telaCarregando = preview ? !previewDados : auth.carregando
 
-  const conteudo = useMemo(() => {
-    if (!preview && !supabaseConfigurado) {
-      return <ConfiguracaoPendente />
+  async function sair() {
+    if (preview) {
+      window.location.assign('/')
+      return
     }
+    await auth.sair()
+  }
 
-    if (telaCarregando) {
-      return (
-        <div className="tela-carregando">
-          <div className="spinner" />
-          <p>Carregando o Fiado Inteligente...</p>
-        </div>
-      )
-    }
+  let conteudo = null
 
-    if (!user) {
-      return (
-        <Login
-          carregando={authCarregando}
-          erro={authErro}
-          aviso={authAviso}
-          onEntrar={async (email, senha) => {
-            setAuthCarregando(true)
-            setAuthErro('')
-            setAuthAviso('')
-            try {
-              await auth.entrar(email, senha)
-            } catch (error) {
-              setAuthErro(traduzirErroAuth(error.message))
-            } finally {
-              setAuthCarregando(false)
-            }
-          }}
-          onCadastrar={async (email, senha) => {
-            setAuthCarregando(true)
-            setAuthErro('')
-            setAuthAviso('')
-            try {
-              const data = await auth.cadastrar(email, senha)
-              if (data?.session) {
-                toast.mostrar('Conta criada. Você já pode usar o sistema.', 'sucesso')
-              } else {
-                setAuthAviso('Conta criada. Confirme o e-mail se o Supabase pedir e depois entre.')
-              }
-            } catch (error) {
-              setAuthErro(traduzirErroAuth(error.message))
-            } finally {
-              setAuthCarregando(false)
-            }
-          }}
-        />
-      )
-    }
-
-    return (
-      <Dashboard
-        user={user}
-        preview={preview}
-        fiado={fiado}
-        toast={toast}
-        onSair={async () => {
-          if (preview) {
-            window.location.search = ''
-            return
+  if (!preview && !supabaseConfigurado) {
+    conteudo = <ConfiguracaoPendente />
+  } else if (telaCarregando) {
+    conteudo = (
+      <div className="tela-carregando">
+        <div className="spinner" />
+        <p>Carregando o Fiado Inteligente...</p>
+      </div>
+    )
+  } else if (!user) {
+    conteudo = (
+      <Login
+        carregando={authCarregando}
+        erro={authErro}
+        aviso={authAviso}
+        onEntrar={async (email, senha) => {
+          setAuthCarregando(true)
+          setAuthErro('')
+          setAuthAviso('')
+          try {
+            await auth.entrar(email, senha)
+          } catch (error) {
+            setAuthErro(traduzirErroAuth(error.message))
+          } finally {
+            setAuthCarregando(false)
           }
-          await auth.sair()
+        }}
+        onCadastrar={async (email, senha) => {
+          setAuthCarregando(true)
+          setAuthErro('')
+          setAuthAviso('')
+          try {
+            const data = await auth.cadastrar(email, senha)
+            if (data?.session) {
+              toast.mostrar('Conta criada. Você já pode usar o sistema.', 'sucesso')
+            } else {
+              setAuthAviso('Conta criada. Confirme o e-mail se o Supabase pedir e depois entre.')
+            }
+          } catch (error) {
+            setAuthErro(traduzirErroAuth(error.message))
+          } finally {
+            setAuthCarregando(false)
+          }
         }}
       />
     )
-  }, [auth, authAviso, authCarregando, authErro, fiado, preview, telaCarregando, toast, user])
+  } else {
+    conteudo = (
+      <Routes>
+        <Route
+          element={<AppShell user={user} preview={preview} fiado={fiado} onSair={sair} />}
+        >
+          <Route path="/" element={<DividasPage fiado={fiado} toast={toast} />} />
+          <Route path="/clientes" element={<ClientesPage fiado={fiado} toast={toast} />} />
+          <Route
+            path="/pagamentos"
+            element={<PaymentsPage fiado={fiado} billing={billing} toast={toast} preview={preview} />}
+          />
+          <Route path="*" element={<Navigate to={comPreview('/', preview)} replace />} />
+        </Route>
+      </Routes>
+    )
+  }
 
   return (
     <>

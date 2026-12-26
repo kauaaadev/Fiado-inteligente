@@ -123,3 +123,46 @@ export const dividasExemplo = [
     created_at: isoDiasAtras(18),
   },
 ]
+
+export const assinaturaExemplo = {
+  id: 1,
+  user_id: 'preview-user',
+  plano: 'profissional',
+  ciclo: 'mensal',
+  status: 'ativa',
+  renovacao_em: isoDiasAtras(-12),
+  origem: 'preview',
+}
+
+export const faturasExemplo = [
+  {
+    id: 501,
+    user_id: 'preview-user',
+    plano: 'profissional',
+    ciclo: 'mensal',
+    valor: 29.9,
+    status: 'paga',
+    emitida_em: isoDiasAtras(12),
+    recibo_url: '',
+  },
+  {
+    id: 502,
+    user_id: 'preview-user',
+    plano: 'profissional',
+    ciclo: 'mensal',
+    valor: 29.9,
+    status: 'paga',
+    emitida_em: isoDiasAtras(42),
+    recibo_url: '',
+  },
+  {
+    id: 503,
+    user_id: 'preview-user',
+    plano: 'gratuito',
+    ciclo: 'mensal',
+    valor: 0,
+    status: 'paga',
+    emitida_em: isoDiasAtras(80),
+    recibo_url: '',
+  },
+]

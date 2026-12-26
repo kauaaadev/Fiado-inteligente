@@ -95,6 +95,15 @@
   width: fit-content;
 }
 
+.pagina-spa {
+  animation: surgir 0.22s ease;
+}
+
+@keyframes surgir {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
 .aba {
   border: 0;
   background: transparent;
@@ -105,6 +114,7 @@
   gap: 8px;
   align-items: center;
   font-weight: 700;
+  text-decoration: none;
 }
 
 .aba span,
@@ -661,13 +671,227 @@
   100% { background-position: -100% 0; }
 }
 
+.plano-atual,
+.plano-card,
+.faq-cobranca,
+.faturas-secao,
+.tabela-wrap {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.plano-atual {
+  display: flex;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 20px;
+  margin: 8px 0 22px;
+}
+
+.plano-kicker {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
+.plano-atual h2,
+.planos-cabecalho h2,
+.faturas-secao h2,
+.faq-cobranca h2 {
+  margin: 4px 0 6px;
+}
+
+.plano-atual p,
+.planos-cabecalho p,
+.faq-cobranca p,
+.checkout-nota {
+  margin: 0;
+  color: var(--muted);
+}
+
+.plano-atual-meta {
+  text-align: right;
+}
+
+.planos-cabecalho {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: flex-end;
+  margin-bottom: 16px;
+}
+
+.ciclo-toggle {
+  display: flex;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 4px;
+}
+
+.ciclo-toggle button {
+  border: 0;
+  background: transparent;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.ciclo-toggle button.ativo {
+  background: var(--primary);
+  color: white;
+}
+
+.ciclo-toggle span {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.planos-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.plano-card {
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.plano-card.destaque {
+  border-color: #b7d8c8;
+  box-shadow: 0 18px 40px rgba(15, 107, 76, 0.12);
+}
+
+.plano-selo-vazio {
+  visibility: hidden;
+}
+
+.faturas-cards {
+  display: none;
+}
+
+.fatura-card {
+  display: grid;
+  gap: 10px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.fatura-card p {
+  margin: 4px 0 0;
+  color: var(--muted);
+}
+
+.fatura-card > div:nth-child(2) {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.plano-selo,
+.economia {
+  width: fit-content;
+  background: var(--primary-soft);
+  color: var(--primary-dark);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.plano-preco {
+  font-size: 1.8rem;
+}
+
+.plano-preco small {
+  font-size: 0.9rem;
+  color: var(--muted);
+  margin-left: 4px;
+}
+
+.plano-card ul {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--muted);
+  line-height: 1.7;
+  flex: 1;
+}
+
+.faturas-secao,
+.faq-cobranca {
+  margin-top: 22px;
+  padding: 18px;
+}
+
+.tabela-wrap {
+  overflow-x: auto;
+  box-shadow: none;
+}
+
+.tabela-faturas {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.tabela-faturas th,
+.tabela-faturas td {
+  text-align: left;
+  padding: 12px 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+.faq-lista {
+  display: grid;
+  gap: 10px;
+}
+
+.faq-lista details {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+
+.faq-lista summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.checkout-resumo {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.estado-vazio-compacto {
+  box-shadow: none;
+  padding: 24px 12px;
+}
+
 @media (max-width: 860px) {
   .login-pagina,
   .kpis,
   .filtros-linha,
   .form-duplo,
-  .divida-valores {
+  .divida-valores,
+  .planos-grid {
     grid-template-columns: 1fr;
+  }
+
+  .plano-atual,
+  .planos-cabecalho,
+  .plano-atual-meta {
+    flex-direction: column;
+    align-items: stretch;
+    text-align: left;
   }
 
   .login-painel {
@@ -683,11 +907,23 @@
 
   .abas {
     width: 100%;
+    flex-wrap: wrap;
   }
 
   .aba {
-    flex: 1;
+    flex: 1 1 30%;
     justify-content: center;
+    min-width: 0;
+    padding: 8px 6px;
+    font-size: 0.86rem;
+  }
+
+  .tabela-wrap {
+    display: none;
+  }
+
+  .faturas-cards {
+    display: grid;
   }
 
   .topo-email {
@@ -698,6 +934,10 @@
 @media (max-width: 560px) {
   .app-shell {
     width: min(100% - 20px, 1120px);
+  }
+
+  .aba span {
+    display: none;
   }
 
   .divida-acoes .botao,

@@ -1,6 +1,6 @@
 # Fiado Inteligente
 
-Sistema para a loja controlar o fiado: clientes, dívidas, pagamentos parciais, histórico e cobrança pelo WhatsApp.
+Sistema SaaS para a loja controlar o fiado: clientes, dívidas, pagamentos parciais, histórico, cobrança pelo WhatsApp e assinatura do próprio aplicativo.
 
 ## O que você precisa
 
@@ -15,20 +15,31 @@ Site-projeto/
   src/
     components/
       auth/          Login e criação de conta
+      billing/       Planos, faturas, checkout e FAQ da assinatura
       clientes/      Cartões e formulários de clientes
-      dividas/       KPIs, filtros, cartões e pagamentos
-      layout/        Cabeçalho e abas
+      dividas/       KPIs, filtros, cartões e pagamentos do fiado
+      layout/        Cabeçalho, navegação SPA e casca das páginas
       ui/            Modal, toast, banner, skeleton e estados vazios
-    hooks/           Autenticação, toasts e dados do fiado
-    pages/           Telas principais
+    hooks/           Autenticação, toasts, fiado e cobrança
+    pages/           Dívidas, Clientes e Pagamentos
     preview/         Dados de exemplo só no modo de desenvolvimento
-    services/        Supabase, dívidas, clientes e detecção do banco
+    services/        Supabase, dívidas, clientes, cobrança e detecção do banco
     styles/          Estilos globais e da aplicação
-    utils/           Moeda, datas, validação e WhatsApp
+    utils/           Moeda, datas, validação, WhatsApp, planos e rotas
   supabase/migrations/
     0001_init.sql
     0002_complete_mvp.sql
 ```
+
+## Rotas SPA
+
+O aplicativo é uma SPA com React Router. A troca de tela não recarrega a página.
+
+- `/` — Dívidas
+- `/clientes` — Clientes
+- `/pagamentos` — Planos e pagamentos da assinatura
+
+No Docker, o `nginx.conf` usa `try_files $uri $uri/ /index.html;` para essas rotas funcionarem também ao atualizar a página.
 
 ## Funcionalidades
 
@@ -39,8 +50,10 @@ Site-projeto/
 - Pagamento parcial (**Abater valor**) com barra de progresso
 - Quitar sem apagar o histórico; reabrir se marcou por engano
 - Exclusão só depois de confirmação na própria tela
-- Aba de clientes com saldo em aberto e quantidade de dívidas
+- Página de clientes com saldo em aberto e quantidade de dívidas
 - Botão **Cobrar no WhatsApp** com mensagem pronta em português
+- Página de pagamentos do SaaS com plano atual, ciclo mensal/anual, planos Gratuito, Profissional e Empresarial, histórico de faturas e FAQ
+- Checkout preparado para Mercado Pago, Stripe ou Asaas, sem coletar número de cartão no frontend
 
 ## 1. Configurar o `.env`
 
@@ -68,9 +81,9 @@ No SQL Editor do Supabase:
 1. Se a tabela `dividas` ainda não existir, rode `supabase/migrations/0001_init.sql`.
 2. Em seguida, rode `supabase/migrations/0002_complete_mvp.sql`.
 
-O arquivo `0002_complete_mvp.sql` é idempotente: pode ser executado de novo com segurança. Ele cria a tabela `clientes`, adiciona as colunas novas em `dividas` (`status`, `valor_pago`, `pago_em`, `observacao`, `telefone`, `cliente_id`) e aplica as regras de segurança (RLS).
+O arquivo `0002_complete_mvp.sql` é idempotente: pode ser executado de novo com segurança. Ele cria as tabelas `clientes`, `assinaturas` e `faturas`, adiciona as colunas novas em `dividas` (`status`, `valor_pago`, `pago_em`, `observacao`, `telefone`, `cliente_id`) e aplica as regras de segurança (RLS).
 
-Se o `0002` ainda não tiver sido executado, o aplicativo não quebra: aparece um aviso pedindo para rodar o SQL e o cadastro básico continua funcionando.
+Se o `0002` ainda não tiver sido executado, o aplicativo não quebra: aparece um aviso pedindo para rodar o SQL, o cadastro básico continua funcionando e a página de pagamentos mostra o plano Gratuito.
 
 No painel de autenticação, deixe o login por e-mail e senha habilitado.
 
@@ -98,7 +111,7 @@ Com o `.env` já preenchido:
 docker compose up --build
 ```
 
-Depois abra [http://localhost:8080](http://localhost:8080).
+Depois abra [http://localhost:8080](http://localhost:8080). As rotas `/clientes` e `/pagamentos` também funcionam nesse endereço.
 
 Para parar:
 
@@ -114,4 +127,5 @@ As variáveis do Vite entram no aplicativo **na hora do build**. Se você mudar 
 2. Cadastre o cliente, o produto e o valor da compra fiado.
 3. Se a pessoa pagar só uma parte, use **Abater valor**.
 4. Quando quitar, use **Quitar / Já pagou**. O registro fica no histórico.
-5. Na aba **Clientes**, acompanhe o saldo de cada pessoa e use **Cobrar no WhatsApp**.
+5. Em **Clientes**, acompanhe o saldo de cada pessoa e use **Cobrar no WhatsApp**.
+6. Em **Pagamentos**, veja o plano atual, compare as opções e consulte as faturas.
