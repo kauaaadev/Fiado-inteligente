@@ -1,11 +1,8 @@
 import { useState, useEffect } from 'react'
 import { supabase } from './services/supabase.js'
 import './App.css'
-import DebtCard from'./componets/DebtCard.jsx'
-import DebtForm from'./componets/DebtForm.jsx'
-import Header from'./components/Header.jsx'
-import Login from'./components/Login.jsx'
-import Dashbord from'./pages/Dahsbord.jsx'
+import Login from './components/Login.jsx'
+import Dashboard from './pages/Dashboard.jsx'
 
 function App() {
   const [user, setUser] = useState(null)
@@ -18,7 +15,8 @@ function App() {
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setUser(data.session?.user ?? null))
-    supabase.auth.onAuthStateChange((_e, session) => setUser(session?.user ?? null))
+    const { data } = supabase.auth.onAuthStateChange((_e, session) => setUser(session?.user ?? null))
+    return () => data.subscription.unsubscribe()
   }, [])
 
   useEffect(() => {
@@ -26,7 +24,11 @@ function App() {
   }, [user])
 
   async function buscarDividas() {
-    const { data } = await supabase.from('dividas').select('*').order('id', { ascending: false })
+    const { data } = await supabase
+      .from('dividas')
+      .select('*')
+      .eq('user_id', user.id)
+      .order('id', { ascending: false })
     setDividas(data || [])
   }
 
@@ -54,41 +56,37 @@ function App() {
   }
 
   async function pagar(id) {
-    await supabase.from('dividas').delete().eq('id', id)
+    await supabase.from('dividas').delete().eq('id', id).eq('user_id', user.id)
     buscarDividas()
   }
 
   if (!user) {
     return (
-      <div className="container">
-        <h1>💰 Fiado Inteligente</h1>
-        <p>Faça login pra ver suas dívidas</p>
-        <input placeholder="Seu email" value={email} onChange={e => setEmail(e.target.value)} />
-        <input type="password" placeholder="Sua senha" value={senha} onChange={e => setSenha(e.target.value)} />
-        <button onClick={entrar}>Entrar</button>
-        <button onClick={cadastrarConta} style={{ background: '#3b82f6', marginTop: '8px' }}>Criar Conta Nova</button>
-      </div>
+      <Login
+        email={email}
+        senha={senha}
+        onEmailChange={e => setEmail(e.target.value)}
+        onSenhaChange={e => setSenha(e.target.value)}
+        onEntrar={entrar}
+        onCadastrarConta={cadastrarConta}
+      />
     )
   }
 
   return (
-    <div className="container">
-      <h1>💰 Fiado Inteligente</h1>
-      <p>Logado como: {user.email}</p>
-      <button onClick={sair} style={{ background: '#6b7280' }}>Sair</button>
-      <hr />
-      <input placeholder="Nome do cliente" value={nome} onChange={e => setNome(e.target.value)} />
-      <input placeholder="O que comprou?" value={produto} onChange={e => setProduto(e.target.value)} />
-      <input type="number" placeholder="Valor R$" value={valor} onChange={e => setValor(e.target.value)} />
-      <button onClick={cadastrar}>Cadastrar Dívida</button>
-      <h2>Devedores: {dividas.length} | Total: R$ {dividas.reduce((s, d) => s + Number(d.valor), 0)}</h2>
-      {dividas.map((d) => (
-        <div key={d.id} className="card">
-          <b>{d.nome}</b> - {d.produto} - <b>R$ {d.valor}</b><br /><small>{d.data}</small><br />
-          <button onClick={() => pagar(d.id)} style={{ background: '#ef4444', marginTop: '8px', padding: '8px' }}>Já Pagou</button>
-        </div>
-      ))}
-    </div>
+    <Dashboard
+      user={user}
+      nome={nome}
+      produto={produto}
+      valor={valor}
+      dividas={dividas}
+      onSair={sair}
+      onNomeChange={e => setNome(e.target.value)}
+      onProdutoChange={e => setProduto(e.target.value)}
+      onValorChange={e => setValor(e.target.value)}
+      onCadastrar={cadastrar}
+      onPagar={pagar}
+    />
   )
 }
 

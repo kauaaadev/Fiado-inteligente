@@ -1,6 +1,10 @@
 import { createClient } from '@supabase/supabase-js'
 
-const supabaseUrl = 'https://oiajrxaececmgwvzteoc.supabase.co'
-const supabaseKey = 'sb_publishable_vTiQmWL-E7takiRGe59zpA_3mCKwm3j'
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL
+const supabaseKey = import.meta.env.VITE_SUPABASE_ANON_KEY
+
+if (!supabaseUrl || !supabaseKey) {
+  throw new Error('Defina VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY no arquivo .env')
+}
 
 export const supabase = createClient(supabaseUrl, supabaseKey)

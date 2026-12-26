@@ -51,9 +51,10 @@
 }
 
 body {
-  overflow: hidden; /* Bloqueia a rolagem vertical e horizontal */
-  height: 100%;     /* Garante que a tela ocupe exatos 100% da altura */
-  margin: 0;  
+  overflow-x: hidden;
+  overflow-y: auto;
+  min-height: 100%;
+  margin: 0;
 }
 
 #root {
@@ -76,12 +77,13 @@ h2 {
 }
 
 h1 {
-  font-size: 56px;
-  letter-spacing: -1.68px;
-  margin: 32px 0;
+  font-size: 32px;
+  line-height: 1.25;
+  letter-spacing: -0.4px;
+  margin: 24px 0 12px;
   @media (max-width: 1024px) {
-    font-size: 36px;
-    margin: 20px 0;
+    font-size: 28px;
+    margin: 16px 0 10px;
   }
 }
 h2 {

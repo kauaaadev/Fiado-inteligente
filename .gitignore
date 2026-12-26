@@ -1,0 +1,10 @@
+# Variáveis de ambiente (nunca commitar segredos)
+.env
+.env.*
+!.env.example
+!**/.env.example
+
+# Dependências e build
+node_modules
+dist
+dist-ssr
