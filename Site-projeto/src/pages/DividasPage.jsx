@@ -8,11 +8,14 @@ import DividaCard from '../components/dividas/DividaCard.jsx'
 import DividaFormModal from '../components/dividas/DividaFormModal.jsx'
 import AbaterValorModal from '../components/dividas/AbaterValorModal.jsx'
 import TelefoneRapidoModal from '../components/clientes/TelefoneRapidoModal.jsx'
+import AvisoLimite from '../components/dividas/AvisoLimite.jsx'
 import { calcularKpis, contarPorStatus, filtrarDividas, saldoAberto } from '../utils/dividas.js'
-import { parseValorMonetario } from '../utils/format.js'
+import { formatarData, formatarMoeda, parseValorMonetario } from '../utils/format.js'
 import { montarLinkWhatsApp } from '../utils/whatsapp.js'
+import { planoDaAssinatura, usoDoLimite } from '../utils/planos.js'
+import { baixarCsvDividas, dividaAtrasada, linhaDoTempo, resumoMensal } from '../utils/relatorio.js'
 
-function DividasPage({ fiado, toast }) {
+function DividasPage({ fiado, billing, toast, preview }) {
   const [busca, setBusca] = useState('')
   const [status, setStatus] = useState('todas')
   const [ordenacao, setOrdenacao] = useState('recentes')
@@ -28,6 +31,15 @@ function DividasPage({ fiado, toast }) {
     () => filtrarDividas(fiado.dividas, { busca, status, ordenacao }),
     [fiado.dividas, busca, status, ordenacao],
   )
+  const plano = planoDaAssinatura(billing.assinatura)
+  const beneficios = billing.beneficios
+  const usoDividas = usoDoLimite(
+    fiado.dividas.filter((divida) => saldoAberto(divida) > 0).length,
+    plano.limites.dividasAbertas,
+  )
+  const mensal = useMemo(() => resumoMensal(fiado.dividas), [fiado.dividas])
+  const historico = useMemo(() => linhaDoTempo(fiado.dividas), [fiado.dividas])
+  const nomeLoja = beneficios.whatsappPersonalizado ? billing.assinatura.store_name : ''
 
   async function executar(acao, sucesso) {
     setSalvando(true)
@@ -53,6 +65,7 @@ function DividasPage({ fiado, toast }) {
       nome: divida.nome,
       itens: [divida],
       saldoTotal: saldoAberto(divida),
+      nomeLoja,
     })
 
     if (!link) {
@@ -70,16 +83,59 @@ function DividasPage({ fiado, toast }) {
           <h1>Dívidas da loja</h1>
           <p>Acompanhe o que está em aberto, o que foi abatido e o histórico do que já foi pago.</p>
         </div>
-        <button
-          type="button"
-          className="botao botao-primario"
-          onClick={() => setDividaForm({ aberto: true, atual: null })}
-        >
-          Nova dívida
-        </button>
+        <div className="acoes-topo">
+          {beneficios.exportacaoCsv ? (
+            <button
+              type="button"
+              className="botao botao-secundario"
+              onClick={() => {
+                baixarCsvDividas(fiado.dividas)
+                toast.mostrar('Relatório CSV baixado.', 'sucesso')
+              }}
+            >
+              Exportar CSV
+            </button>
+          ) : null}
+          <button
+            type="button"
+            className="botao botao-primario"
+            onClick={() => {
+              if (usoDividas.cheio) {
+                toast.mostrar('O plano Grátis permite até 30 dívidas em aberto. Ative o VIP para continuar.', 'erro')
+                return
+              }
+              setDividaForm({ aberto: true, atual: null })
+            }}
+          >
+            Nova dívida
+          </button>
+        </div>
       </div>
 
+      {usoDividas.cheio || usoDividas.perto ? (
+        <AvisoLimite
+          preview={preview}
+          texto={
+            usoDividas.cheio
+              ? 'Você chegou a 30 dívidas em aberto no plano Grátis.'
+              : 'Você está perto do limite de 30 dívidas em aberto do plano Grátis.'
+          }
+        />
+      ) : null}
+
       <KpiCards kpis={kpis} />
+      {beneficios.resumoAvancado ? (
+        <section className="resumo-avancado">
+          <article>
+            <span>Recebido neste mês</span>
+            <strong>{formatarMoeda(mensal.recebidoMes)}</strong>
+          </article>
+          <article>
+            <span>Ainda em aberto</span>
+            <strong>{formatarMoeda(mensal.abertoMes)}</strong>
+          </article>
+        </section>
+      ) : null}
       <FiltrosDividas
         busca={busca}
         status={status}
@@ -109,7 +165,15 @@ function DividasPage({ fiado, toast }) {
             <DividaCard
               key={divida.id}
               divida={divida}
-              onAbater={(item) => setAbate({ aberto: true, atual: item })}
+              permiteParcial={beneficios.pagamentosParciais}
+              atrasada={beneficios.alertasAtraso && dividaAtrasada(divida)}
+              onAbater={(item) => {
+                if (!beneficios.pagamentosParciais) {
+                  toast.mostrar('Abater valor faz parte do Plano VIP.', 'erro')
+                  return
+                }
+                setAbate({ aberto: true, atual: item })
+              }}
               onQuitar={(item) => setConfirmar({ aberto: true, tipo: 'quitar', alvo: item })}
               onEditar={(item) => setDividaForm({ aberto: true, atual: item })}
               onReabrir={(item) => setConfirmar({ aberto: true, tipo: 'reabrir', alvo: item })}
@@ -128,7 +192,12 @@ function DividasPage({ fiado, toast }) {
         onFechar={() => setDividaForm({ aberto: false, atual: null })}
         onSalvar={async (form) => {
           const ok = await executar(
-            () => fiado.salvarDivida(form, dividaForm.atual),
+            () => {
+              if (!dividaForm.atual && usoDividas.cheio) {
+                throw new Error('O plano Grátis permite até 30 dívidas em aberto. Ative o VIP para continuar.')
+              }
+              return fiado.salvarDivida(form, dividaForm.atual)
+            },
             dividaForm.atual ? 'Dívida atualizada.' : 'Dívida cadastrada.',
           )
           if (ok) setDividaForm({ aberto: false, atual: null })
@@ -165,10 +234,25 @@ function DividasPage({ fiado, toast }) {
             nome: alvo.nome,
             itens: [alvo],
             saldoTotal: saldoAberto(alvo),
+            nomeLoja,
           })
           if (link) window.open(link, '_blank', 'noopener,noreferrer')
         }}
       />
+
+      {beneficios.historicoCompleto && historico.length > 0 ? (
+        <section className="linha-tempo">
+          <h2>Histórico de pagamentos</h2>
+          <ol>
+            {historico.map((item) => (
+              <li key={`hist-${item.id}`}>
+                <strong>{item.nome}</strong> pagou {formatarMoeda(item.valor_pago)} de {item.produto}
+                <span>{formatarData(item.pago_em || item.data)}</span>
+              </li>
+            ))}
+          </ol>
+        </section>
+      ) : null}
 
       <ConfirmModal
         aberto={confirmar.aberto}

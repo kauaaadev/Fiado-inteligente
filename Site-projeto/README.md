@@ -52,8 +52,11 @@ No Docker, o `nginx.conf` usa `try_files $uri $uri/ /index.html;` para essas rot
 - Exclusão só depois de confirmação na própria tela
 - Página de clientes com saldo em aberto e quantidade de dívidas
 - Botão **Cobrar no WhatsApp** com mensagem pronta em português
-- Página de pagamentos do SaaS com plano atual, ciclo mensal/anual, planos Gratuito, Profissional e Empresarial, histórico de faturas e FAQ
-- Checkout preparado para Mercado Pago, Stripe ou Asaas, sem coletar número de cartão no frontend
+- Plano **Grátis** com uso real: até 15 clientes e 30 dívidas em aberto, com barras de uso e aviso perto do limite
+- **Plano VIP** e **Loja Pro** com clientes e dívidas ilimitados, WhatsApp com nome da loja, abater valor, histórico, alertas de atraso, CSV e resumo financeiro
+- Teste de 30 dias do VIP só depois de configurar cartão via gateway, Pix Automático ou boleto recorrente
+- Página de pagamentos com plano atual, ciclo mensal/anual, comparativo, faturas e FAQ
+- Checkout preparado para Mercado Pago, Stripe ou Asaas, sem coletar número de cartão nem CVV no frontend
 
 ## 1. Configurar o `.env`
 
@@ -81,9 +84,9 @@ No SQL Editor do Supabase:
 1. Se a tabela `dividas` ainda não existir, rode `supabase/migrations/0001_init.sql`.
 2. Em seguida, rode `supabase/migrations/0002_complete_mvp.sql`.
 
-O arquivo `0002_complete_mvp.sql` é idempotente: pode ser executado de novo com segurança. Ele cria as tabelas `clientes`, `assinaturas` e `faturas`, adiciona as colunas novas em `dividas` (`status`, `valor_pago`, `pago_em`, `observacao`, `telefone`, `cliente_id`) e aplica as regras de segurança (RLS).
+O arquivo `0002_complete_mvp.sql` é idempotente: pode ser executado de novo com segurança. Ele cria as tabelas `clientes`, `assinaturas` e `faturas`, adiciona as colunas novas em `dividas` (`status`, `valor_pago`, `pago_em`, `observacao`, `telefone`, `cliente_id`) e os campos da assinatura (`plan`, `status`, `trial_started_at`, `trial_ends_at`, `next_billing_date`, `payment_method_type`, `payment_method_label`, `payment_method_configured`, `auto_renew`, `store_name`). Também aplica as regras de segurança (RLS).
 
-Se o `0002` ainda não tiver sido executado, o aplicativo não quebra: aparece um aviso pedindo para rodar o SQL, o cadastro básico continua funcionando e a página de pagamentos mostra o plano Gratuito.
+Se o `0002` ainda não tiver sido executado, o aplicativo não quebra: aparece um aviso pedindo para rodar o SQL, o cadastro básico continua funcionando e a página de pagamentos mostra o plano Grátis. O método de pagamento, quando configurado nesse intervalo, fica só com tipo e rótulo mascarado.
 
 No painel de autenticação, deixe o login por e-mail e senha habilitado.
 
@@ -128,4 +131,4 @@ As variáveis do Vite entram no aplicativo **na hora do build**. Se você mudar 
 3. Se a pessoa pagar só uma parte, use **Abater valor**.
 4. Quando quitar, use **Quitar / Já pagou**. O registro fica no histórico.
 5. Em **Clientes**, acompanhe o saldo de cada pessoa e use **Cobrar no WhatsApp**.
-6. Em **Pagamentos**, veja o plano atual, compare as opções e consulte as faturas.
+6. Em **Pagamentos**, acompanhe o uso do Grátis, ative o teste VIP de 30 dias com um método de pagamento e consulte as faturas.

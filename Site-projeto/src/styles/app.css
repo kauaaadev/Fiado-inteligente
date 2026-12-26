@@ -774,8 +774,19 @@
   visibility: hidden;
 }
 
-.faturas-cards {
+.faturas-cards,
+.comparativo-cards {
   display: none;
+}
+
+.comparativo-card {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.comparativo-card p {
+  margin: 4px 0 0;
+  color: var(--muted);
 }
 
 .fatura-card {
@@ -876,6 +887,121 @@
   padding: 24px 12px;
 }
 
+.uso-limites,
+.gestao-assinatura,
+.resumo-avancado,
+.linha-tempo {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 18px;
+  margin: 16px 0;
+}
+
+.uso-limite {
+  margin-top: 12px;
+}
+
+.uso-limite-topo {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.limite-perto {
+  background: linear-gradient(90deg, #d97706, #b45309);
+}
+
+.limite-cheio {
+  background: linear-gradient(90deg, #dc2626, #b91c1c);
+}
+
+.acoes-topo,
+.selos-divida {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.resumo-avancado {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.resumo-avancado span,
+.linha-tempo span {
+  color: var(--muted);
+}
+
+.resumo-avancado strong {
+  display: block;
+  margin-top: 6px;
+  font-size: 1.3rem;
+}
+
+.linha-tempo ol {
+  margin: 12px 0 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 10px;
+}
+
+.linha-tempo li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.divida-card.atrasada {
+  border-color: #f0b4ae;
+  box-shadow: 0 18px 40px rgba(180, 35, 24, 0.08);
+}
+
+.selo-atraso {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.metodos-pagamento {
+  display: grid;
+  gap: 10px;
+  margin: 14px 0;
+}
+
+.metodo-card {
+  text-align: left;
+  border: 1px solid var(--line);
+  background: white;
+  border-radius: 14px;
+  padding: 12px 14px;
+  display: grid;
+  gap: 4px;
+}
+
+.metodo-card.ativo {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.metodo-card span,
+.trial-fluxo p {
+  color: var(--muted);
+}
+
+.trial-confirma {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin-top: 8px;
+}
+
+.banner a {
+  color: var(--primary-dark);
+  font-weight: 700;
+}
+
 @media (max-width: 860px) {
   .login-pagina,
   .kpis,
@@ -918,12 +1044,17 @@
     font-size: 0.86rem;
   }
 
-  .tabela-wrap {
+  .faturas-secao .tabela-wrap:not(.tabela-comparativo) {
     display: none;
   }
 
-  .faturas-cards {
+  .faturas-cards,
+  .comparativo-cards {
     display: grid;
+  }
+
+  .tabela-comparativo {
+    display: none;
   }
 
   .topo-email {

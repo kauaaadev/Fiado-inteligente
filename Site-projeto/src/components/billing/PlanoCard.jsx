@@ -9,7 +9,7 @@ function PlanoCard({ plano, ciclo, planoAtual, onEscolher }) {
   return (
     <article className={`plano-card ${plano.destaque ? 'destaque' : ''} ${atual ? 'atual' : ''}`}>
       <span className={`plano-selo ${plano.destaque ? '' : 'plano-selo-vazio'}`}>
-        {plano.destaque ? 'Mais escolhido' : 'Plano'}
+        {plano.destaque ? 'Mais escolhido · 30 dias grátis' : 'Plano'}
       </span>
       <h3>{plano.nome}</h3>
       <p>{plano.resumo}</p>
@@ -31,7 +31,7 @@ function PlanoCard({ plano, ciclo, planoAtual, onEscolher }) {
         onClick={() => onEscolher(plano)}
         disabled={atual}
       >
-        {atual ? 'Plano atual' : 'Escolher plano'}
+        {atual ? 'Plano atual' : plano.trialDias ? 'Começar 30 dias grátis' : 'Continuar no Grátis'}
       </button>
     </article>
   )

@@ -2,22 +2,22 @@ const PERGUNTAS = [
   {
     pergunta: 'O Fiado Inteligente guarda o cartão da loja?',
     resposta:
-      'Não. A troca de plano abre um checkout externo, preparado para Mercado Pago, Stripe ou Asaas. Esta página não coleta número de cartão.',
+      'Não. O cartão é configurado no checkout do Mercado Pago, Stripe ou Asaas. Guardamos só o tipo e um rótulo mascarado, nunca o número completo nem o CVV.',
   },
   {
-    pergunta: 'Posso mudar de mensal para anual?',
+    pergunta: 'Como funciona o teste de 30 dias do Plano VIP?',
     resposta:
-      'Sim. Use o seletor Mensal/Anual, escolha o plano e confirme. O valor anual já mostra a economia em relação a 12 meses.',
+      'Você escolhe cartão via gateway, Pix Automático ou boleto recorrente. O teste só ativa depois disso. A cobrança automática fica marcada para hoje + 30 dias, e dá para cancelar antes do vencimento.',
   },
   {
-    pergunta: 'O que acontece se eu passar do limite do plano?',
+    pergunta: 'O plano Grátis funciona de verdade?',
     resposta:
-      'O sistema continua mostrando o uso atual. Para cadastrar mais clientes ou dívidas em aberto, faça o upgrade na página de pagamentos.',
+      'Sim. Dá para cadastrar até 15 clientes e 30 dívidas em aberto. Perto do limite, o sistema avisa. No limite, pede o upgrade.',
   },
   {
-    pergunta: 'Como pego o recibo?',
+    pergunta: 'O que o VIP libera na hora?',
     resposta:
-      'No histórico de faturas, use Ver recibo. Quando o provedor de pagamento estiver ligado, o recibo oficial virá dele.',
+      'Clientes e dívidas ilimitados, WhatsApp com nome da loja, abater valor, histórico, alertas de atraso, CSV e resumo financeiro avançado.',
   },
 ]
 

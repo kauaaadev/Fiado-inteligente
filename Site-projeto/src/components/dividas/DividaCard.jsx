@@ -14,19 +14,24 @@ function DividaCard({
   onReabrir,
   onExcluir,
   onCobrar,
+  permiteParcial = true,
+  atrasada = false,
 }) {
   const saldo = saldoAberto(divida)
   const progresso = percentualPago(divida)
   const paga = divida.status === STATUS.PAGO
 
   return (
-    <article className={`divida-card status-${divida.status}`}>
+    <article className={`divida-card status-${divida.status} ${atrasada ? 'atrasada' : ''}`}>
       <div className="divida-topo">
         <div>
           <h3>{divida.nome}</h3>
           <p>{divida.produto}</p>
         </div>
-        <span className={`selo selo-${divida.status}`}>{rotuloStatus(divida.status)}</span>
+        <div className="selos-divida">
+          {atrasada ? <span className="selo selo-atraso">Atrasada</span> : null}
+          <span className={`selo selo-${divida.status}`}>{rotuloStatus(divida.status)}</span>
+        </div>
       </div>
 
       <div className="divida-valores">
@@ -65,9 +70,15 @@ function DividaCard({
             <button type="button" className="botao botao-whatsapp" onClick={() => onCobrar(divida)}>
               Cobrar no WhatsApp
             </button>
-            <button type="button" className="botao botao-secundario" onClick={() => onAbater(divida)}>
-              Abater valor
-            </button>
+            {permiteParcial ? (
+              <button type="button" className="botao botao-secundario" onClick={() => onAbater(divida)}>
+                Abater valor
+              </button>
+            ) : (
+              <button type="button" className="botao botao-secundario" onClick={() => onAbater(divida)}>
+                Abater valor (VIP)
+              </button>
+            )}
             <button type="button" className="botao botao-primario" onClick={() => onQuitar(divida)}>
               Quitar / Já pagou
             </button>

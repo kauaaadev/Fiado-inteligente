@@ -4,17 +4,21 @@ import Skeleton from '../components/ui/Skeleton.jsx'
 import PlanoAtualBanner from '../components/billing/PlanoAtualBanner.jsx'
 import CicloToggle from '../components/billing/CicloToggle.jsx'
 import PlanoCard from '../components/billing/PlanoCard.jsx'
-import CheckoutModal from '../components/billing/CheckoutModal.jsx'
+import TrialModal from '../components/billing/TrialModal.jsx'
 import FaturasTabela from '../components/billing/FaturasTabela.jsx'
 import FaqCobranca from '../components/billing/FaqCobranca.jsx'
-import { PLANOS } from '../utils/planos.js'
+import UsoLimites from '../components/billing/UsoLimites.jsx'
+import ComparativoPlanos from '../components/billing/ComparativoPlanos.jsx'
+import { PLANOS, planoDaAssinatura } from '../utils/planos.js'
 import { formatarMoeda } from '../utils/format.js'
 import { saldoAberto } from '../utils/dividas.js'
 
 function PaymentsPage({ fiado, billing, toast, preview }) {
   const [ciclo, setCiclo] = useState(billing.assinatura.ciclo || 'mensal')
-  const [planoEscolhido, setPlanoEscolhido] = useState(null)
+  const [planoTrial, setPlanoTrial] = useState(null)
+  const [modoTrial, setModoTrial] = useState('ativar')
   const [salvando, setSalvando] = useState(false)
+  const [nomeLoja, setNomeLoja] = useState(billing.assinatura.store_name || '')
 
   const uso = useMemo(
     () => ({
@@ -24,24 +28,30 @@ function PaymentsPage({ fiado, billing, toast, preview }) {
     [fiado.clientes.length, fiado.dividas],
   )
 
-  const cobrancaPendente = !billing.capacidades.tabelaAssinaturas || !billing.capacidades.tabelaFaturas
+  const plano = planoDaAssinatura(billing.assinatura)
+  const cobrancaPendente =
+    !billing.capacidades.tabelaAssinaturas ||
+    !billing.capacidades.tabelaFaturas ||
+    !billing.capacidades.camposVip
 
-  async function confirmarCheckout() {
+  async function ativarTrial(metodo) {
     setSalvando(true)
     try {
-      const checkout = await billing.pedirCheckout(planoEscolhido.id, ciclo)
-      setPlanoEscolhido(null)
-      if (checkout.checkoutUrl) {
-        window.location.assign(checkout.checkoutUrl)
-        return
+      if (modoTrial === 'trocar') {
+        await billing.salvarMetodo(metodo)
+        toast.mostrar('Método de pagamento atualizado.', 'sucesso')
+      } else {
+        await billing.ativarTrial({
+          planoId: planoTrial.id,
+          ciclo,
+          metodo,
+          storeName: nomeLoja,
+        })
+        toast.mostrar('Teste grátis ativado. Os benefícios VIP já estão liberados.', 'sucesso')
       }
-      toast.mostrar(
-        'Checkout preparado. Quando Mercado Pago, Stripe ou Asaas estiver ligado, o pagamento abre no provedor.',
-        'sucesso',
-      )
-      await billing.recarregar()
+      setPlanoTrial(null)
     } catch (error) {
-      toast.mostrar(error.message || 'Não foi possível iniciar o checkout.', 'erro')
+      toast.mostrar(error.message || 'Não foi possível ativar o teste.', 'erro')
     } finally {
       setSalvando(false)
     }
@@ -63,14 +73,14 @@ function PaymentsPage({ fiado, billing, toast, preview }) {
       <div className="secao-topo">
         <div>
           <h1>Planos e pagamentos</h1>
-          <p>Acompanhe a assinatura da loja, compare os planos e veja o histórico de faturas.</p>
+          <p>Use o Grátis no dia a dia ou ative o Plano VIP com 30 dias grátis.</p>
         </div>
       </div>
 
       {cobrancaPendente && !preview ? (
         <Banner titulo="A cobrança completa ainda não está no banco">
-          Rode <code>supabase/migrations/0002_complete_mvp.sql</code> no SQL Editor para criar as tabelas
-          <code> assinaturas</code> e <code>faturas</code>. Enquanto isso, a página mostra o plano Gratuito.
+          Rode <code>supabase/migrations/0002_complete_mvp.sql</code> no SQL Editor. Enquanto isso, o plano e o
+          método de pagamento ficam salvos neste navegador, sem gravar cartão.
         </Banner>
       ) : null}
 
@@ -80,27 +90,92 @@ function PaymentsPage({ fiado, billing, toast, preview }) {
         <Skeleton linhas={2} />
       ) : (
         <>
-          <PlanoAtualBanner assinatura={billing.assinatura} uso={uso} />
+          <PlanoAtualBanner assinatura={billing.assinatura} />
+          <UsoLimites plano={plano} uso={uso} />
+
+          {billing.assinatura.status === 'trial' ? (
+            <section className="gestao-assinatura">
+              <h2>Gerenciar teste e renovação</h2>
+              <p>
+                Método atual: {billing.assinatura.payment_method_label || 'não configurado'}. A cobrança automática
+                acontece no vencimento, se a renovação continuar ligada.
+              </p>
+              <div className="acoes-modal">
+                <button
+                  type="button"
+                  className="botao botao-secundario"
+                  onClick={() => {
+                    setModoTrial('trocar')
+                    setPlanoTrial(plano)
+                  }}
+                >
+                  Trocar método de pagamento
+                </button>
+                {billing.assinatura.auto_renew ? (
+                  <button
+                    type="button"
+                    className="botao botao-fantasma perigo"
+                    onClick={async () => {
+                      await billing.cancelarAutoRenew()
+                      toast.mostrar('Renovação automática cancelada. O VIP segue até o fim do teste.', 'sucesso')
+                    }}
+                  >
+                    Cancelar renovação automática
+                  </button>
+                ) : null}
+              </div>
+            </section>
+          ) : null}
+
+          {billing.beneficios.whatsappPersonalizado ? (
+            <section className="gestao-assinatura">
+              <h2>Nome da loja no WhatsApp</h2>
+              <label className="campo">
+                <span className="campo-label">Como a loja aparece na cobrança</span>
+                <input
+                  value={nomeLoja}
+                  onChange={(event) => setNomeLoja(event.target.value)}
+                  placeholder="Ex.: Mercadinho da Maria"
+                />
+              </label>
+              <button
+                type="button"
+                className="botao botao-primario"
+                onClick={async () => {
+                  await billing.salvarNomeLoja(nomeLoja.trim())
+                  toast.mostrar('Nome da loja salvo para as cobranças.', 'sucesso')
+                }}
+              >
+                Salvar nome da loja
+              </button>
+            </section>
+          ) : null}
 
           <div className="planos-cabecalho">
             <div>
               <h2>Escolha o plano da loja</h2>
-              <p>Valores em reais. O anual sai mais barato que pagar 12 meses avulsos.</p>
+              <p>O Grátis funciona de verdade. O VIP e o Loja Pro começam com 30 dias grátis.</p>
             </div>
             <CicloToggle ciclo={ciclo} onChange={setCiclo} />
           </div>
 
           <section className="planos-grid">
-            {PLANOS.map((plano) => (
+            {PLANOS.map((item) => (
               <PlanoCard
-                key={plano.id}
-                plano={plano}
+                key={item.id}
+                plano={item}
                 ciclo={ciclo}
-                planoAtual={billing.assinatura.plano}
-                onEscolher={setPlanoEscolhido}
+                planoAtual={plano.id}
+                onEscolher={(escolhido) => {
+                  if (escolhido.id === 'gratis') return
+                  setModoTrial('ativar')
+                  setPlanoTrial(escolhido)
+                }}
               />
             ))}
           </section>
+
+          <ComparativoPlanos />
 
           <section className="faturas-secao">
             <h2>Histórico de faturas</h2>
@@ -111,14 +186,14 @@ function PaymentsPage({ fiado, billing, toast, preview }) {
         </>
       )}
 
-      <CheckoutModal
-        aberto={Boolean(planoEscolhido)}
-        planoId={planoEscolhido?.id}
+      <TrialModal
+        aberto={Boolean(planoTrial)}
+        planoId={planoTrial?.id}
         ciclo={ciclo}
-        planoAtual={billing.assinatura.plano}
+        modo={modoTrial}
         carregando={salvando}
-        onFechar={() => setPlanoEscolhido(null)}
-        onConfirmar={confirmarCheckout}
+        onFechar={() => setPlanoTrial(null)}
+        onAtivar={ativarTrial}
       />
     </>
   )

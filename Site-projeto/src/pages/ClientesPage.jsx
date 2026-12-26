@@ -7,8 +7,10 @@ import TelefoneRapidoModal from '../components/clientes/TelefoneRapidoModal.jsx'
 import { saldoAberto } from '../utils/dividas.js'
 import { normalizarTexto } from '../utils/format.js'
 import { montarLinkWhatsApp } from '../utils/whatsapp.js'
+import AvisoLimite from '../components/dividas/AvisoLimite.jsx'
+import { planoDaAssinatura, usoDoLimite } from '../utils/planos.js'
 
-function ClientesPage({ fiado, toast }) {
+function ClientesPage({ fiado, billing, toast, preview }) {
   const [buscaCliente, setBuscaCliente] = useState('')
   const [salvando, setSalvando] = useState(false)
   const [clienteForm, setClienteForm] = useState({ aberto: false, atual: null })
@@ -25,6 +27,10 @@ function ClientesPage({ fiado, toast }) {
       )
     })
   }, [fiado.clientes, buscaCliente])
+
+  const plano = planoDaAssinatura(billing.assinatura)
+  const usoClientes = usoDoLimite(fiado.clientes.length, plano.limites.clientes)
+  const nomeLoja = billing.beneficios.whatsappPersonalizado ? billing.assinatura.store_name : ''
 
   async function executar(acao, sucesso) {
     setSalvando(true)
@@ -51,6 +57,7 @@ function ClientesPage({ fiado, toast }) {
       nome: cliente.nome,
       itens: abertas,
       saldoTotal: cliente.saldoAberto,
+      nomeLoja,
     })
 
     if (!link) {
@@ -71,11 +78,28 @@ function ClientesPage({ fiado, toast }) {
         <button
           type="button"
           className="botao botao-primario"
-          onClick={() => setClienteForm({ aberto: true, atual: null })}
+          onClick={() => {
+            if (usoClientes.cheio) {
+              toast.mostrar('O plano Grátis permite até 15 clientes. Ative o VIP para cadastrar mais.', 'erro')
+              return
+            }
+            setClienteForm({ aberto: true, atual: null })
+          }}
         >
           Novo cliente
         </button>
       </div>
+
+      {usoClientes.cheio || usoClientes.perto ? (
+        <AvisoLimite
+          preview={preview}
+          texto={
+            usoClientes.cheio
+              ? 'Você chegou a 15 clientes no plano Grátis.'
+              : 'Você está perto do limite de 15 clientes do plano Grátis.'
+          }
+        />
+      ) : null}
 
       <label className="busca busca-larga">
         <span className="sr-only">Buscar clientes</span>
@@ -116,7 +140,12 @@ function ClientesPage({ fiado, toast }) {
         onFechar={() => setClienteForm({ aberto: false, atual: null })}
         onSalvar={async (form) => {
           const ok = await executar(
-            () => fiado.salvarCliente(form, clienteForm.atual),
+            () => {
+              if (!clienteForm.atual && usoClientes.cheio) {
+                throw new Error('O plano Grátis permite até 15 clientes. Ative o VIP para cadastrar mais.')
+              }
+              return fiado.salvarCliente(form, clienteForm.atual)
+            },
             clienteForm.atual ? 'Cliente atualizado.' : 'Cliente cadastrado.',
           )
           if (ok) setClienteForm({ aberto: false, atual: null })
@@ -139,6 +168,7 @@ function ClientesPage({ fiado, toast }) {
             nome: alvo.nome,
             itens,
             saldoTotal: alvo.saldoAberto,
+            nomeLoja,
           })
           if (link) window.open(link, '_blank', 'noopener,noreferrer')
         }}

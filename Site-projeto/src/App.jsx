@@ -117,8 +117,8 @@ function App() {
         <Route
           element={<AppShell user={user} preview={preview} fiado={fiado} onSair={sair} />}
         >
-          <Route path="/" element={<DividasPage fiado={fiado} toast={toast} />} />
-          <Route path="/clientes" element={<ClientesPage fiado={fiado} toast={toast} />} />
+          <Route path="/" element={<DividasPage fiado={fiado} billing={billing} toast={toast} preview={preview} />} />
+          <Route path="/clientes" element={<ClientesPage fiado={fiado} billing={billing} toast={toast} preview={preview} />} />
           <Route
             path="/pagamentos"
             element={<PaymentsPage fiado={fiado} billing={billing} toast={toast} preview={preview} />}
