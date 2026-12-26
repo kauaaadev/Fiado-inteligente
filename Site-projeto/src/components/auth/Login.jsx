@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import Campo from '../ui/Campo.jsx'
+import ThemeToggle from '../ui/ThemeToggle.jsx'
 import { temErros, validarEmail, validarSenha } from '../../utils/validacao.js'
 
 function Login({ onEntrar, onCadastrar, carregando, erro, aviso }) {
@@ -44,6 +45,9 @@ function Login({ onEntrar, onCadastrar, carregando, erro, aviso }) {
       </section>
 
       <section className="login-cartao">
+        <div className="login-tema">
+          <ThemeToggle />
+        </div>
         <h2>{modo === 'entrar' ? 'Entrar na loja' : 'Criar conta'}</h2>
         <p className="login-ajuda">
           {modo === 'entrar'

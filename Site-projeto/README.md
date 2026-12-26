@@ -20,7 +20,7 @@ Site-projeto/
       dividas/       KPIs, filtros, cartões e pagamentos do fiado
       layout/        Cabeçalho, navegação SPA e casca das páginas
       ui/            Modal, toast, banner, skeleton e estados vazios
-    hooks/           Autenticação, toasts, fiado e cobrança
+    hooks/           Autenticação, tema, toasts, fiado e cobrança
     pages/           Dívidas, Clientes e Pagamentos
     preview/         Dados de exemplo só no modo de desenvolvimento
     services/        Supabase, dívidas, clientes, cobrança e detecção do banco
@@ -44,6 +44,7 @@ No Docker, o `nginx.conf` usa `try_files $uri $uri/ /index.html;` para essas rot
 ## Funcionalidades
 
 - Login e criação de conta
+- Tema claro e tema escuro, com escolha salva no navegador
 - Resumo com total em aberto, total recebido e clientes devendo
 - Busca por cliente ou produto, filtros de status e ordenação
 - Cadastro e edição de dívidas, com observação e WhatsApp

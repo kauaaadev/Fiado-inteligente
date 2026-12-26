@@ -1,3 +1,5 @@
+import ThemeToggle from '../ui/ThemeToggle.jsx'
+
 function Header({ email, onSair, preview = false }) {
   return (
     <header className="topo">
@@ -10,6 +12,7 @@ function Header({ email, onSair, preview = false }) {
       </div>
       <div className="topo-acoes">
         <span className="topo-email" title={email}>{email}</span>
+        <ThemeToggle />
         <button type="button" className="botao botao-secundario" onClick={onSair}>
           Sair
         </button>
