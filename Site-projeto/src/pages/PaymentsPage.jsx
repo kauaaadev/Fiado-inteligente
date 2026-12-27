@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
 import Banner from '../components/ui/Banner.jsx'
 import Skeleton from '../components/ui/Skeleton.jsx'
 import PlanoAtualBanner from '../components/billing/PlanoAtualBanner.jsx'
@@ -12,6 +13,7 @@ import ComparativoPlanos from '../components/billing/ComparativoPlanos.jsx'
 import { PLANOS, planoDaAssinatura } from '../utils/planos.js'
 import { formatarMoeda } from '../utils/format.js'
 import { saldoAberto } from '../utils/dividas.js'
+import { comPreview } from '../utils/rotas.js'
 
 function PaymentsPage({ fiado, billing, toast, preview }) {
   const [ciclo, setCiclo] = useState(billing.assinatura.ciclo || 'mensal')
@@ -154,7 +156,7 @@ function PaymentsPage({ fiado, billing, toast, preview }) {
           <div className="planos-cabecalho">
             <div>
               <h2>Escolha o plano da loja</h2>
-              <p>O Grátis funciona de verdade. O VIP e o Loja Pro começam com 30 dias grátis.</p>
+              <p>O plano Grátis não tem mensalidade. O VIP e o Loja Pro começam com 30 dias de teste.</p>
             </div>
             <CicloToggle ciclo={ciclo} onChange={setCiclo} />
           </div>
@@ -183,6 +185,11 @@ function PaymentsPage({ fiado, billing, toast, preview }) {
           </section>
 
           <FaqCobranca />
+
+          <p className="aviso-reembolso">
+            Cancelamento, teste de 30 dias e direito de arrependimento estão na{' '}
+            <Link to={comPreview('/reembolso', preview)}>Política de Reembolso e Cancelamento</Link>.
+          </p>
         </>
       )}
 

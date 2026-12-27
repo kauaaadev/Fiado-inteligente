@@ -12,7 +12,7 @@ function AppShell({ user, preview, fiado, billing, onSair }) {
     <div className="app-shell">
       <Header email={user.email} onSair={onSair} preview={preview} />
       <VipWelcomePopup billing={billing} preview={preview} />
-      <main className="conteudo">
+      <main id="conteudo-principal" className="conteudo" tabIndex={-1}>
         {migracaoPendente && !preview ? (
           <Banner titulo="Atualize o banco para liberar o sistema completo">
             No SQL Editor do Supabase, execute o arquivo <code>supabase/migrations/0002_complete_mvp.sql</code>.

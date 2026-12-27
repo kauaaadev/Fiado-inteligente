@@ -3,7 +3,7 @@ import ThemeToggle from '../components/ui/ThemeToggle.jsx'
 function ConfiguracaoPendente() {
   return (
     <div className="login-pagina">
-      <section className="login-cartao login-cartao-solo">
+      <section id="conteudo-principal" className="login-cartao login-cartao-solo" tabIndex={-1}>
         <div className="login-tema">
           <ThemeToggle />
         </div>

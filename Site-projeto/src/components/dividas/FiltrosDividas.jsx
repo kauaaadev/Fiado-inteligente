@@ -27,13 +27,14 @@ function FiltrosDividas({ busca, status, ordenacao, contagens, onBusca, onStatus
           </select>
         </label>
       </div>
-      <div className="pills" role="tablist" aria-label="Filtrar por status">
+      <div className="pills" role="group" aria-label="Filtrar por status">
         {pills.map((pill) => (
           <button
             key={pill.id}
             type="button"
             className={`pill ${status === pill.id ? 'ativa' : ''}`}
             onClick={() => onStatus(pill.id)}
+            aria-pressed={status === pill.id}
           >
             {pill.rotulo}
             <span>{pill.total}</span>

@@ -34,7 +34,7 @@ export function montarMensagemCobranca({ nome, itens, saldoTotal, nomeLoja }) {
     `Olá, ${primeiroNome}! Tudo bem?\n\n` +
     `Passando para lembrar do fiado em aberto${origem}.${lista}\n\n` +
     `Saldo restante: ${formatarMoeda(saldoTotal)}.\n` +
-    `Quando puder, me avisa. Obrigado!`
+    `Se o valor já foi pago, desconsidere este lembrete. Quando puder, me avisa. Obrigado!`
   )
 }
 

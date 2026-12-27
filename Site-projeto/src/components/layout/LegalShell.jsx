@@ -21,7 +21,7 @@ function LegalShell({ preview = false, logado = false, children }) {
           </Link>
         </div>
       </header>
-      <main className="conteudo pagina-legal">{children}</main>
+      <main id="conteudo-principal" className="conteudo pagina-legal" tabIndex={-1}>{children}</main>
       <LegalFooter preview={preview} />
     </div>
   )

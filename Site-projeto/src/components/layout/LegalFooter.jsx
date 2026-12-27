@@ -8,6 +8,7 @@ function LegalFooter({ preview = false }) {
       <Link to={comPreview('/privacidade', preview)}>Privacidade</Link>
       <Link to={comPreview('/lgpd', preview)}>LGPD</Link>
       <Link to={comPreview('/termos', preview)}>Termos de Uso</Link>
+      <Link to={comPreview('/reembolso', preview)}>Reembolso</Link>
       <button type="button" className="botao-link" onClick={abrirPreferenciasCookies}>
         Gerenciar cookies
       </button>

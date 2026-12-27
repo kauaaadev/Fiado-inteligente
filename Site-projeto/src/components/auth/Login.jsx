@@ -51,7 +51,7 @@ function Login({ onEntrar, onCadastrar, carregando, erro, aviso, preview = false
         </ul>
       </section>
 
-      <section className="login-cartao">
+      <section id="conteudo-principal" className="login-cartao" tabIndex={-1}>
         <div className="login-tema">
           <ThemeToggle />
         </div>

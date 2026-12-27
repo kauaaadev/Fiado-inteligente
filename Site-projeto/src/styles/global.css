@@ -35,7 +35,8 @@
   --skeleton-a: #edf2ef;
   --skeleton-b: #f7faf8;
   --code-bg: rgba(15, 107, 76, 0.08);
-  --focus: rgba(15, 107, 76, 0.18);
+  --focus: #0b5139;
+  --focus-ring: #0b5139;
   --atraso-line: #f0b4ae;
   --destaque-line: #b7d8c8;
   color-scheme: light;
@@ -75,7 +76,8 @@
   --skeleton-a: #24332c;
   --skeleton-b: #2d3d36;
   --code-bg: rgba(61, 190, 140, 0.14);
-  --focus: rgba(61, 190, 140, 0.28);
+  --focus: #9be7c4;
+  --focus-ring: #f0c36a;
   --atraso-line: #7a3b36;
   --destaque-line: #2f6b52;
   color-scheme: dark;
@@ -135,6 +137,39 @@ code {
   background: var(--code-bg);
   padding: 0.1em 0.35em;
   border-radius: 6px;
+}
+
+:focus {
+  outline: none;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.pular-conteudo {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  z-index: 80;
+  transform: translateY(-160%);
+  background: var(--surface);
+  color: var(--ink);
+  border: 2px solid var(--focus-ring);
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.pular-conteudo:focus,
+.pular-conteudo:focus-visible {
+  transform: none;
+}
+
+#conteudo-principal:focus {
+  outline: none;
 }
 
 .sr-only {

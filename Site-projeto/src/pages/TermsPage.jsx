@@ -1,6 +1,8 @@
-import { DATA_DOCUMENTOS } from '../utils/lgpd.js'
+import { Link } from 'react-router-dom'
+import { CONTATO_REEMBOLSO, DATA_DOCUMENTOS } from '../utils/lgpd.js'
+import { comPreview } from '../utils/rotas.js'
 
-function TermsPage() {
+function TermsPage({ preview = false }) {
   return (
     <article className="documento-legal">
       <p className="plano-kicker">Atualizado em {DATA_DOCUMENTOS}</p>
@@ -28,7 +30,14 @@ function TermsPage() {
         O teste do Plano VIP dura 30 dias e só começa depois de configurar um método de pagamento:
         cartão via checkout, Pix Automático ou boleto recorrente. A cobrança automática fica marcada
         para a data de vencimento. Você pode cancelar a renovação a qualquer momento antes dessa data
-        e continuar no teste até o fim do período.
+        e continuar no teste até o fim do período, sem cobrança da assinatura.
+      </p>
+
+      <h2>Cancelamento e reembolso</h2>
+      <p>
+        O cancelamento da renovação, o direito de arrependimento de 7 dias e os pedidos de reembolso
+        estão na <Link to={comPreview('/reembolso', preview)}>Política de Reembolso e Cancelamento</Link>. Contato:{' '}
+        {CONTATO_REEMBOLSO}.
       </p>
 
       <h2>Dados dos clientes da loja</h2>

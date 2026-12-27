@@ -33,6 +33,19 @@ function CookieConsentBanner({ preview = false }) {
     return () => document.body.classList.remove('cookies-abertos')
   }, [visivel])
 
+  useEffect(() => {
+    if (!visivel) return undefined
+
+    function onKey(event) {
+      if (event.key === 'Escape' && preferencias) {
+        setPreferencias(false)
+      }
+    }
+
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [visivel, preferencias])
+
   if (!visivel) return null
 
   function gravar(aceitaAnuncios) {
@@ -43,7 +56,14 @@ function CookieConsentBanner({ preview = false }) {
   }
 
   return (
-    <div className="aviso-cookies" role="dialog" aria-labelledby="aviso-cookies-titulo" aria-live="polite">
+    <div
+      className="aviso-cookies"
+      role="dialog"
+      aria-modal="false"
+      aria-labelledby="aviso-cookies-titulo"
+      aria-label="Aceitação de cookies"
+      aria-live="polite"
+    >
       <div className="aviso-cookies-texto">
         <strong id="aviso-cookies-titulo">Aceitação de Cookies</strong>
         <p>

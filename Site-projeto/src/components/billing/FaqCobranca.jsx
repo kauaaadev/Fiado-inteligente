@@ -7,10 +7,10 @@ const PERGUNTAS = [
   {
     pergunta: 'Como funciona o teste de 30 dias do Plano VIP?',
     resposta:
-      'Você escolhe cartão via gateway, Pix Automático ou boleto recorrente. O teste só ativa depois disso. A cobrança automática fica marcada para hoje + 30 dias, e dá para cancelar antes do vencimento.',
+      'Você escolhe cartão via gateway, Pix Automático ou boleto recorrente. O teste só ativa depois disso. A cobrança automática fica marcada para hoje + 30 dias. Se cancelar a renovação antes do vencimento, a assinatura não é cobrada.',
   },
   {
-    pergunta: 'O plano Grátis funciona de verdade?',
+    pergunta: 'O plano Grátis tem limite?',
     resposta:
       'Sim. Dá para cadastrar até 15 clientes e 30 dívidas em aberto. Perto do limite, o sistema avisa. No limite, pede o upgrade.',
   },

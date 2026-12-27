@@ -23,7 +23,7 @@ Site-projeto/
       legal/         Banner de cookies e consentimento
       ui/            Modal, toast, banner, skeleton e estados vazios
     hooks/           Autenticação, tema, toasts, fiado e cobrança
-    pages/           Dívidas, Clientes e Pagamentos
+    pages/           Dívidas, Clientes, Pagamentos e páginas legais
     preview/         Dados de exemplo só no modo de desenvolvimento
     services/        Supabase, dívidas, clientes, cobrança, LGPD e AdSense
     styles/          Estilos globais e da aplicação
@@ -44,6 +44,7 @@ O aplicativo é uma SPA com React Router. A troca de tela não recarrega a pági
 - `/privacidade` — Política de Privacidade
 - `/lgpd` — Portal LGPD
 - `/termos` — Termos de Uso
+- `/reembolso` — Política de Reembolso e Cancelamento
 
 No Docker, o `nginx.conf` usa `try_files $uri $uri/ /index.html;` para essas rotas funcionarem também ao atualizar a página.
 
@@ -64,7 +65,7 @@ No Docker, o `nginx.conf` usa `try_files $uri $uri/ /index.html;` para essas rot
 - Teste de 30 dias do VIP só depois de configurar cartão via gateway, Pix Automático ou boleto recorrente
 - Página de pagamentos com plano atual, ciclo mensal/anual, comparativo, faturas e FAQ
 - Checkout preparado para Mercado Pago, Stripe ou Asaas, sem coletar número de cartão nem CVV no frontend
-- Política de Privacidade, Portal LGPD e Termos de Uso, com exportação JSON e exclusão confirmada
+- Política de Privacidade, Portal LGPD, Termos de Uso e Política de Reembolso, com exportação JSON e exclusão confirmada
 - Consentimento LGPD no cadastro
 - Banner de cookies com Aceitar todos, Apenas essenciais e Preferências
 - Aviso do Plano VIP ao entrar, só para quem está no Grátis
@@ -138,7 +139,7 @@ Com o `.env` já preenchido:
 docker compose up --build
 ```
 
-Depois abra [http://localhost:8080](http://localhost:8080). As rotas `/clientes`, `/pagamentos`, `/privacidade`, `/lgpd` e `/termos` também funcionam nesse endereço.
+Depois abra [http://localhost:8080](http://localhost:8080). As rotas `/clientes`, `/pagamentos`, `/privacidade`, `/lgpd`, `/termos` e `/reembolso` também funcionam nesse endereço.
 
 Para parar:
 

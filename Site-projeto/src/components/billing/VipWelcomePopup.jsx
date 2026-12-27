@@ -35,10 +35,27 @@ function VipWelcomePopup({ billing, preview = false }) {
     setVisivel(true)
   }, [billing.carregando, billing.assinatura])
 
+  useEffect(() => {
+    if (!visivel) return undefined
+
+    function onKey(event) {
+      if (event.key === 'Escape') setVisivel(false)
+    }
+
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [visivel])
+
   if (!visivel) return null
 
   return (
-    <aside className="vip-popup" role="dialog" aria-labelledby="vip-popup-titulo">
+    <aside
+      className="vip-popup"
+      role="dialog"
+      aria-modal="false"
+      aria-labelledby="vip-popup-titulo"
+      aria-label="Aviso do Plano VIP"
+    >
       <div>
         <p className="plano-kicker">Plano VIP</p>
         <h2 id="vip-popup-titulo">Leve a loja para o VIP</h2>

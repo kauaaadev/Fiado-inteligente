@@ -209,13 +209,14 @@
   color: var(--ink);
 }
 
-.busca input:focus,
-.ordenar select:focus,
-.campo input:focus,
-.campo select:focus,
-.campo textarea:focus,
-.login-cartao input:focus {
-  outline: 3px solid var(--focus);
+.busca input:focus-visible,
+.ordenar select:focus-visible,
+.campo input:focus-visible,
+.campo select:focus-visible,
+.campo textarea:focus-visible,
+.login-cartao input:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
   border-color: var(--primary);
 }
 
@@ -363,8 +364,11 @@
 }
 
 .botao:disabled {
-  opacity: 0.65;
-  cursor: wait;
+  opacity: 1;
+  cursor: not-allowed;
+  background: var(--btn-secondary);
+  color: var(--ink);
+  border: 1px solid var(--line);
 }
 
 .botao-primario {
@@ -1000,9 +1004,16 @@
   margin-top: 8px;
 }
 
-.banner a {
+.banner a,
+.aviso-reembolso a,
+.documento-legal a {
   color: var(--primary-dark);
   font-weight: 700;
+}
+
+.aviso-reembolso {
+  margin-top: 18px;
+  color: var(--muted);
 }
 
 .rodape-legal {

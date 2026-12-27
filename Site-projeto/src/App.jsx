@@ -12,6 +12,8 @@ import PaymentsPage from './pages/PaymentsPage.jsx'
 import PrivacyPolicyPage from './pages/PrivacyPolicyPage.jsx'
 import LgpdPage from './pages/LgpdPage.jsx'
 import TermsPage from './pages/TermsPage.jsx'
+import RefundPolicyPage from './pages/RefundPolicyPage.jsx'
+import SkipLink from './components/layout/SkipLink.jsx'
 import { useAuth } from './hooks/useAuth.js'
 import { useFiado } from './hooks/useFiado.js'
 import { useBilling } from './hooks/useBilling.js'
@@ -61,7 +63,21 @@ function App() {
   const fiado = useFiado(user, preview ? previewDados : null)
   const billing = useBilling(user, preview, preview ? previewDados?.cobranca : null)
   const telaCarregando = preview ? !previewDados : auth.carregando
-  const rotaLegal = ['/privacidade', '/lgpd', '/termos'].includes(location.pathname)
+  const rotaLegal = ['/privacidade', '/lgpd', '/termos', '/reembolso'].includes(location.pathname)
+
+  useEffect(() => {
+    const titulos = {
+      '/': 'Dívidas',
+      '/clientes': 'Clientes',
+      '/pagamentos': 'Pagamentos',
+      '/privacidade': 'Política de Privacidade',
+      '/lgpd': 'Portal LGPD',
+      '/termos': 'Termos de Uso',
+      '/reembolso': 'Política de Reembolso',
+    }
+    const pagina = titulos[location.pathname]
+    document.title = pagina ? `${pagina} · Fiado Inteligente` : 'Fiado Inteligente'
+  }, [location.pathname])
 
   async function sair() {
     const userId = user?.id
@@ -90,7 +106,8 @@ function App() {
             />
           }
         />
-        <Route path="/termos" element={<TermsPage />} />
+        <Route path="/termos" element={<TermsPage preview={preview} />} />
+        <Route path="/reembolso" element={<RefundPolicyPage preview={preview} />} />
       </Routes>
     </LegalShell>
   )
@@ -172,6 +189,7 @@ function App() {
 
   return (
     <>
+      <SkipLink />
       {conteudo}
       <CookieConsentBanner preview={preview} />
       <ToastStack toasts={toast.toasts} onRemover={toast.remover} />
@@ -187,6 +205,9 @@ function traduzirErroAuth(mensagem) {
   }
   if (texto.includes('email not confirmed')) return 'Confirme o e-mail antes de entrar.'
   if (texto.includes('password')) return 'A senha não atende aos requisitos mínimos.'
+  if (texto.includes('failed to fetch') || texto.includes('network')) {
+    return 'Não foi possível conectar ao servidor. Tente de novo.'
+  }
   return mensagem || 'Não foi possível autenticar agora.'
 }
 
