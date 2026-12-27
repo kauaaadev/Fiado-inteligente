@@ -119,14 +119,13 @@ export function useBilling(user, preview, previewCobranca) {
 
   async function cancelarAutoRenew() {
     if (preview) return aplicarPreview({ ...assinatura, auto_renew: false })
-    const salva = await cancelarRenovacao(user.id, capacidades)
-    setAssinatura(salva)
-    return salva
+    await cancelarRenovacao()
+    return assinatura
   }
 
   async function salvarNomeLoja(storeName) {
     if (preview) return aplicarPreview({ ...assinatura, store_name: storeName })
-    const salva = await atualizarNomeLoja(user.id, storeName, capacidades)
+    const salva = await atualizarNomeLoja(user.id, storeName)
     setAssinatura(salva)
     return salva
   }
@@ -143,10 +142,8 @@ export function useBilling(user, preview, previewCobranca) {
     }
 
     return iniciarCheckout({
-      userId: user.id,
       planoId,
       ciclo,
-      capacidades,
     })
   }
 

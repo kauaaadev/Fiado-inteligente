@@ -32,6 +32,11 @@ Site-projeto/
     0001_init.sql
     0002_complete_mvp.sql
     0003_lgpd_and_security.sql
+    0004_lock_subscriptions.sql
+  supabase/functions/
+    mp-create-subscription/
+    mp-webhook/
+    delete-account/
 ```
 
 ## Rotas SPA
@@ -106,12 +111,25 @@ No SQL Editor do Supabase:
 1. Se a tabela `dividas` ainda não existir, rode `supabase/migrations/0001_init.sql`.
 2. Em seguida, rode `supabase/migrations/0002_complete_mvp.sql`.
 3. Depois, rode `supabase/migrations/0003_lgpd_and_security.sql`.
+4. Por último, rode `supabase/migrations/0004_lock_subscriptions.sql`.
 
 O arquivo `0002_complete_mvp.sql` é idempotente: pode ser executado de novo com segurança. Ele cria as tabelas `clientes`, `assinaturas` e `faturas`, adiciona as colunas novas em `dividas` (`status`, `valor_pago`, `pago_em`, `observacao`, `telefone`, `cliente_id`) e os campos da assinatura (`plan`, `status`, `trial_started_at`, `trial_ends_at`, `next_billing_date`, `payment_method_type`, `payment_method_label`, `payment_method_configured`, `auto_renew`, `store_name`). Também aplica as regras de segurança (RLS).
 
 Se o `0002` ainda não tiver sido executado, o aplicativo não quebra: aparece um aviso pedindo para rodar o SQL, o cadastro básico continua funcionando e a página de pagamentos mostra o plano Grátis. O método de pagamento, quando configurado nesse intervalo, fica só com tipo e rótulo mascarado.
 
 O `0003_lgpd_and_security.sql` também é idempotente. Ele reforça o RLS com `auth.uid() = user_id` e cria as tabelas `consentimentos_lgpd` e `lgpd_solicitacoes`. Se ainda não tiver sido executado, o portal LGPD continua exportando e registrando o pedido no navegador.
+
+O `0004_lock_subscriptions.sql` impede o navegador de criar, alterar ou apagar `assinaturas` e `faturas`. A leitura continua só da própria conta. As Edge Functions usam a chave de serviço para gravar o retorno do Mercado Pago.
+
+Publique as funções com a CLI do Supabase, na pasta `Site-projeto`:
+
+```bash
+supabase functions deploy mp-create-subscription
+supabase functions deploy mp-webhook --no-verify-jwt
+supabase functions deploy delete-account
+```
+
+Nas secrets das funções, configure `MP_ACCESS_TOKEN`, `APP_URL` e, se quiser validar o webhook, `MP_WEBHOOK_SECRET`. `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY` já entram no ambiente das funções.
 
 No painel de autenticação, deixe o login por e-mail e senha habilitado.
 

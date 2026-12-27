@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useEffect, useMemo, useState } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
 import Banner from '../components/ui/Banner.jsx'
 import Skeleton from '../components/ui/Skeleton.jsx'
 import PlanoAtualBanner from '../components/billing/PlanoAtualBanner.jsx'
@@ -21,6 +21,33 @@ function PaymentsPage({ fiado, billing, toast, preview }) {
   const [modoTrial, setModoTrial] = useState('ativar')
   const [salvando, setSalvando] = useState(false)
   const [nomeLoja, setNomeLoja] = useState(billing.assinatura.store_name || '')
+  const [searchParams, setSearchParams] = useSearchParams()
+
+  useEffect(() => {
+    const retorno = searchParams.get('mp') || searchParams.get('status') || searchParams.get('collection_status')
+    if (!retorno) return undefined
+
+    const mapa = {
+      retorno: 'Você voltou do Mercado Pago. O plano é atualizado assim que o pagamento for confirmado.',
+      sucesso: 'Pagamento recebido. Estamos confirmando a assinatura.',
+      approved: 'Pagamento aprovado. Estamos confirmando a assinatura.',
+      success: 'Pagamento aprovado. Estamos confirmando a assinatura.',
+      pendente: 'O pagamento ficou pendente. Assim que o Mercado Pago confirmar, o plano é atualizado.',
+      pending: 'O pagamento ficou pendente. Assim que o Mercado Pago confirmar, o plano é atualizado.',
+      falha: 'O checkout não foi concluído. Você pode tentar de novo quando quiser.',
+      failure: 'O checkout não foi concluído. Você pode tentar de novo quando quiser.',
+      rejected: 'O pagamento foi recusado. Tente outro meio no Mercado Pago.',
+    }
+    toast.mostrar(mapa[retorno] || 'Retorno do Mercado Pago recebido. Atualizando a assinatura.', retorno === 'falha' || retorno === 'failure' || retorno === 'rejected' ? 'erro' : 'sucesso')
+    billing.recarregar()
+
+    const proximos = new URLSearchParams(searchParams)
+    ;['mp', 'status', 'collection_status', 'preapproval_id', 'payment_id', 'preference_id'].forEach((chave) => {
+      proximos.delete(chave)
+    })
+    setSearchParams(proximos, { replace: true })
+    return undefined
+  }, [])
 
   const uso = useMemo(
     () => ({
@@ -39,6 +66,10 @@ function PaymentsPage({ fiado, billing, toast, preview }) {
   async function ativarTrial(metodo) {
     setSalvando(true)
     try {
+      if (!preview) {
+        await abrirCheckout(planoTrial?.id)
+        return
+      }
       if (modoTrial === 'trocar') {
         await billing.salvarMetodo(metodo)
         toast.mostrar('Método de pagamento atualizado.', 'sucesso')
@@ -54,6 +85,22 @@ function PaymentsPage({ fiado, billing, toast, preview }) {
       setPlanoTrial(null)
     } catch (error) {
       toast.mostrar(error.message || 'Não foi possível ativar o teste.', 'erro')
+    } finally {
+      setSalvando(false)
+    }
+  }
+
+  async function abrirCheckout(planoId) {
+    if (!planoId || planoId === 'gratis') return
+    setSalvando(true)
+    try {
+      const checkout = await billing.pedirCheckout(planoId, ciclo)
+      if (!checkout?.checkoutUrl) {
+        throw new Error('O Mercado Pago não devolveu o endereço do checkout.')
+      }
+      window.location.assign(checkout.checkoutUrl)
+    } catch (error) {
+      toast.mostrar(error.message || 'Não foi possível abrir o checkout do Mercado Pago.', 'erro')
     } finally {
       setSalvando(false)
     }
@@ -118,8 +165,12 @@ function PaymentsPage({ fiado, billing, toast, preview }) {
                     type="button"
                     className="botao botao-fantasma perigo"
                     onClick={async () => {
-                      await billing.cancelarAutoRenew()
-                      toast.mostrar('Renovação automática cancelada. O VIP segue até o fim do teste.', 'sucesso')
+                      try {
+                        await billing.cancelarAutoRenew()
+                        toast.mostrar('Renovação automática cancelada. O VIP segue até o fim do teste.', 'sucesso')
+                      } catch (error) {
+                        toast.mostrar(error.message || 'Não foi possível cancelar a renovação.', 'erro')
+                      }
                     }}
                   >
                     Cancelar renovação automática
@@ -170,8 +221,12 @@ function PaymentsPage({ fiado, billing, toast, preview }) {
                 planoAtual={plano.id}
                 onEscolher={(escolhido) => {
                   if (escolhido.id === 'gratis') return
-                  setModoTrial('ativar')
-                  setPlanoTrial(escolhido)
+                  if (preview) {
+                    setModoTrial('ativar')
+                    setPlanoTrial(escolhido)
+                    return
+                  }
+                  abrirCheckout(escolhido.id)
                 }}
               />
             ))}

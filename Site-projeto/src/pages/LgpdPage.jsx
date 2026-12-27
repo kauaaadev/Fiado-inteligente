@@ -44,7 +44,7 @@ function LgpdPage({ user, preview, previewDados, billing, toast, onSair }) {
         await apagarRegistrosDaAplicacao(user.id)
       }
       limparCacheLocal(user.id)
-      toast.mostrar('Pedido de exclusão registrado e dados da aplicação removidos.', 'sucesso')
+      toast.mostrar('Conta e dados da aplicação foram excluídos.', 'sucesso')
       setModalAberto(false)
       if (onSair) await onSair()
     } catch (error) {
@@ -95,7 +95,7 @@ function LgpdPage({ user, preview, previewDados, billing, toast, onSair }) {
       <Modal
         aberto={modalAberto}
         titulo="Confirmar exclusão dos dados"
-        descricao="Essa ação registra o pedido LGPD e apaga os registros da aplicação. Não dá para desfazer."
+        descricao="Essa ação apaga os registros da aplicação e a conta de login. Não dá para desfazer."
         onFechar={() => setModalAberto(false)}
         tamanho="sm"
       >

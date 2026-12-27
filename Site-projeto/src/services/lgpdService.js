@@ -1,4 +1,5 @@
 import { supabase } from './supabase.js'
+import { chamarFuncao } from './funcoes.js'
 import { VERSAO_CONSENTIMENTO } from '../utils/lgpd.js'
 
 function chavePedido(userId) {
@@ -95,16 +96,7 @@ export async function registrarPedidoExclusao({ user, motivo }) {
 
 export async function apagarRegistrosDaAplicacao(userId) {
   if (!supabase || !userId) return { apagouNoBanco: false }
-
-  const tabelas = ['faturas', 'dividas', 'clientes', 'assinaturas', 'consentimentos_lgpd']
-  for (const tabela of tabelas) {
-    const { error } = await supabase.from(tabela).delete().eq('user_id', userId)
-    if (error && !String(error.message || '').toLowerCase().includes('does not exist')) {
-      // Tabela ausente ou sem permissão: segue o fallback local
-      if (tabela === 'dividas') throw error
-    }
-  }
-
+  await chamarFuncao('delete-account', {})
   return { apagouNoBanco: true }
 }
 

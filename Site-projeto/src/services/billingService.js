@@ -1,4 +1,5 @@
 import { supabase } from './supabase.js'
+import { chamarFuncao } from './funcoes.js'
 import {
   adicionarDias,
   assinaturaPadrao,
@@ -107,31 +108,30 @@ export async function carregarFaturas(userId, capacidades) {
   return data || []
 }
 
+function chaveNomeLoja(userId) {
+  return `fiado-nome-loja-${userId || 'anon'}`
+}
+
+export function lerNomeLojaLocal(userId) {
+  try {
+    return localStorage.getItem(chaveNomeLoja(userId)) || ''
+  } catch {
+    return ''
+  }
+}
+
 export async function garantirAssinatura(userId, capacidades) {
   const atual = await carregarAssinatura(userId, capacidades)
-  if (atual.origem === 'banco' || atual.origem === 'local') return atual
-
-  if (!capacidades?.tabelaAssinaturas) {
-    return salvarAssinaturaLocal(userId, assinaturaPadrao())
+  const nomeLocal = lerNomeLojaLocal(userId)
+  if (atual.origem === 'banco' || atual.origem === 'local') {
+    return { ...atual, store_name: atual.store_name || nomeLocal }
   }
 
-  exigirCliente()
-  const padrao = assinaturaPadrao()
-  const payload = {
-    user_id: userId,
-    plano: padrao.plano,
-    ciclo: padrao.ciclo,
-    status: padrao.status,
+  return {
+    ...assinaturaPadrao(),
+    store_name: nomeLocal,
+    origem: capacidades?.tabelaAssinaturas ? 'padrao' : 'local',
   }
-  if (capacidades.camposVip) {
-    payload.plan = padrao.plan
-    payload.auto_renew = false
-    payload.payment_method_configured = false
-  }
-
-  const { data, error } = await supabase.from('assinaturas').insert(payload).select('*').single()
-  if (error) throw error
-  return { ...normalizarAssinatura(data), origem: 'banco' }
 }
 
 export function montarCheckout({ planoId, ciclo }) {
@@ -149,49 +149,9 @@ export function montarCheckout({ planoId, ciclo }) {
   }
 }
 
-function payloadAssinatura(dados, capacidades) {
-  const plano = normalizarPlanoId(dados.plan || dados.plano)
-  const payload = {
-    plano,
-    ciclo: dados.ciclo || 'mensal',
-    status: dados.status || 'ativa',
-    renovacao_em: dados.next_billing_date || dados.renovacao_em || null,
-    updated_at: new Date().toISOString(),
-  }
-
-  if (capacidades?.camposVip) {
-    payload.plan = plano
-    payload.trial_started_at = dados.trial_started_at || null
-    payload.trial_ends_at = dados.trial_ends_at || null
-    payload.next_billing_date = dados.next_billing_date || null
-    payload.payment_method_type = dados.payment_method_type || null
-    payload.payment_method_label = dados.payment_method_label || null
-    payload.payment_method_configured = Boolean(dados.payment_method_configured)
-    payload.auto_renew = Boolean(dados.auto_renew)
-    payload.store_name = dados.store_name || null
-  }
-
-  return payload
-}
-
 export async function salvarAssinatura(userId, dados, capacidades) {
   const atual = await garantirAssinatura(userId, capacidades)
-  const mesclado = normalizarAssinatura({ ...atual, ...dados })
-
-  if (!capacidades?.tabelaAssinaturas || !capacidades?.camposVip) {
-    return salvarAssinaturaLocal(userId, mesclado)
-  }
-
-  exigirCliente()
-  const { data, error } = await supabase
-    .from('assinaturas')
-    .update(payloadAssinatura(mesclado, capacidades))
-    .eq('user_id', userId)
-    .select('*')
-    .single()
-
-  if (error) throw error
-  return { ...normalizarAssinatura(data), origem: 'banco' }
+  return normalizarAssinatura({ ...atual, ...dados, origem: atual.origem || 'padrao' })
 }
 
 export async function configurarMetodoPagamento(userId, metodo, capacidades) {
@@ -244,15 +204,37 @@ export async function ativarTrialVip({ userId, planoId, ciclo, metodo, storeName
   )
 }
 
-export async function cancelarRenovacao(userId, capacidades) {
-  return salvarAssinatura(userId, { auto_renew: false }, capacidades)
+export async function cancelarRenovacao() {
+  throw new Error(
+    'A renovação é controlada pelo Mercado Pago. Cancele por lá ou fale com o atendimento. O status volta sozinho para o sistema.',
+  )
 }
 
-export async function atualizarNomeLoja(userId, storeName, capacidades) {
-  return salvarAssinatura(userId, { store_name: storeName }, capacidades)
+export async function atualizarNomeLoja(userId, storeName) {
+  const nome = String(storeName || '').trim()
+  localStorage.setItem(chaveNomeLoja(userId), nome)
+  const atual = await garantirAssinatura(userId, { tabelaAssinaturas: true })
+  return { ...atual, store_name: nome }
 }
 
-export async function iniciarCheckout({ userId, planoId, ciclo, capacidades }) {
-  if (userId) await garantirAssinatura(userId, capacidades)
-  return montarCheckout({ planoId, ciclo })
+export async function iniciarCheckout({ planoId, ciclo }) {
+  const plano = obterPlano(planoId)
+  if (plano.id === 'gratis') {
+    throw new Error('O plano Grátis não precisa de checkout.')
+  }
+
+  const dados = await chamarFuncao('mp-create-subscription', {
+    planoId: plano.id,
+    ciclo: ciclo || 'mensal',
+  })
+
+  if (!dados?.checkoutUrl) {
+    throw new Error('O Mercado Pago não devolveu o endereço do checkout.')
+  }
+
+  return {
+    ...montarCheckout({ planoId: plano.id, ciclo }),
+    checkoutUrl: dados.checkoutUrl,
+    teste: Boolean(dados.teste),
+  }
 }
