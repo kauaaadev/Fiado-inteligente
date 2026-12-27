@@ -1005,6 +1005,105 @@
   font-weight: 700;
 }
 
+.rodape-legal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  justify-content: center;
+  margin-top: 22px;
+  padding-top: 8px;
+}
+
+.rodape-legal a,
+.consentimento-lgpd a,
+.aviso-privacidade a,
+.marca-link {
+  color: var(--primary-dark);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.documento-legal {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 24px;
+}
+
+.documento-legal h1,
+.documento-legal h2 {
+  margin: 0 0 10px;
+}
+
+.documento-legal h2 {
+  margin-top: 22px;
+  font-size: 1.15rem;
+}
+
+.documento-legal p,
+.documento-legal li {
+  color: var(--muted);
+  line-height: 1.65;
+}
+
+.lgpd-direitos {
+  display: grid;
+  gap: 12px;
+  margin: 18px 0;
+}
+
+.lgpd-direitos article {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 14px;
+}
+
+.consentimento-lgpd {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin: 8px 0 12px;
+  color: var(--ink);
+}
+
+.consentimento-lgpd input,
+.trial-confirma input {
+  width: auto;
+  margin-top: 3px;
+  flex: 0 0 auto;
+}
+
+.aviso-privacidade {
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  bottom: 16px;
+  z-index: 35;
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  padding: 14px 16px;
+}
+
+.aviso-privacidade p {
+  margin: 6px 0 0;
+  color: var(--muted);
+}
+
+@media (max-width: 860px) {
+  .aviso-privacidade {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
 .tema-toggle {
   display: inline-flex;
   align-items: center;
@@ -1046,6 +1145,12 @@
 [data-theme='dark'] .economia,
 [data-theme='dark'] .pill.ativa {
   color: #c9f5df;
+}
+
+[data-theme='dark'] .botao-perigo,
+[data-theme='dark'] .botao-fantasma.perigo {
+  background: #b42318;
+  color: #ffffff;
 }
 
 @media (max-width: 860px) {

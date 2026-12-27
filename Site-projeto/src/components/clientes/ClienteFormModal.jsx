@@ -41,6 +41,7 @@ function ClienteFormModal({ aberto, cliente, salvando, onSalvar, onFechar }) {
           <input
             id="cliente-nome"
             value={form.nome}
+            maxLength={80}
             onChange={(event) => setForm((atual) => ({ ...atual, nome: event.target.value }))}
             placeholder="Nome do cliente"
           />
@@ -49,6 +50,7 @@ function ClienteFormModal({ aberto, cliente, salvando, onSalvar, onFechar }) {
           <input
             id="cliente-telefone"
             value={form.telefone}
+            maxLength={16}
             onChange={(event) => setForm((atual) => ({ ...atual, telefone: formatarTelefone(event.target.value) }))}
             placeholder="(11) 98888-7777"
             inputMode="tel"
@@ -59,6 +61,7 @@ function ClienteFormModal({ aberto, cliente, salvando, onSalvar, onFechar }) {
             id="cliente-obs"
             rows="3"
             value={form.observacao}
+            maxLength={500}
             onChange={(event) => setForm((atual) => ({ ...atual, observacao: event.target.value }))}
           />
         </Campo>

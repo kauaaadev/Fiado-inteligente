@@ -42,6 +42,12 @@ export function useAuth() {
     const { data, error } = await supabase.auth.signUp({
       email: email.trim(),
       password: senha,
+      options: {
+        data: {
+          lgpd_consent_version: '2026-12-27',
+          lgpd_consent_at: new Date().toISOString(),
+        },
+      },
     })
     if (error) throw error
     return data

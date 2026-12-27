@@ -2,6 +2,7 @@ import { Outlet } from 'react-router-dom'
 import Header from './Header.jsx'
 import AppNav from './AppNav.jsx'
 import Banner from '../ui/Banner.jsx'
+import LegalFooter from './LegalFooter.jsx'
 
 function AppShell({ user, preview, fiado, onSair }) {
   const migracaoPendente = !fiado.capacidades.colunasCompletas || !fiado.capacidades.tabelaClientes
@@ -30,6 +31,7 @@ function AppShell({ user, preview, fiado, onSair }) {
           <Outlet />
         </div>
       </main>
+      <LegalFooter preview={preview} />
     </div>
   )
 }

@@ -1,17 +1,23 @@
 import { useEffect, useState } from 'react'
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import Login from './components/auth/Login.jsx'
 import ToastStack from './components/ui/ToastStack.jsx'
+import PrivacyBanner from './components/ui/PrivacyBanner.jsx'
 import AppShell from './components/layout/AppShell.jsx'
+import LegalShell from './components/layout/LegalShell.jsx'
 import ConfiguracaoPendente from './pages/ConfiguracaoPendente.jsx'
 import DividasPage from './pages/DividasPage.jsx'
 import ClientesPage from './pages/ClientesPage.jsx'
 import PaymentsPage from './pages/PaymentsPage.jsx'
+import PrivacyPolicyPage from './pages/PrivacyPolicyPage.jsx'
+import LgpdPage from './pages/LgpdPage.jsx'
+import TermsPage from './pages/TermsPage.jsx'
 import { useAuth } from './hooks/useAuth.js'
 import { useFiado } from './hooks/useFiado.js'
 import { useBilling } from './hooks/useBilling.js'
 import { useToast } from './hooks/useToast.js'
 import { supabaseConfigurado } from './services/supabase.js'
+import { registrarConsentimento, limparCacheLocal } from './services/lgpdService.js'
 import { comPreview } from './utils/rotas.js'
 
 function previewAtivo() {
@@ -21,6 +27,7 @@ function previewAtivo() {
 
 function App() {
   const preview = previewAtivo()
+  const location = useLocation()
   const toast = useToast()
   const auth = useAuth()
   const [previewDados, setPreviewDados] = useState(null)
@@ -54,29 +61,57 @@ function App() {
   const fiado = useFiado(user, preview ? previewDados : null)
   const billing = useBilling(user, preview, preview ? previewDados?.cobranca : null)
   const telaCarregando = preview ? !previewDados : auth.carregando
+  const rotaLegal = ['/privacidade', '/lgpd', '/termos'].includes(location.pathname)
 
   async function sair() {
+    const userId = user?.id
     if (preview) {
       window.location.assign('/')
       return
     }
     await auth.sair()
+    limparCacheLocal(userId)
   }
+
+  const paginasLegais = (
+    <LegalShell preview={preview} logado={Boolean(user)}>
+      <Routes>
+        <Route path="/privacidade" element={<PrivacyPolicyPage />} />
+        <Route
+          path="/lgpd"
+          element={
+            <LgpdPage
+              user={user}
+              preview={preview}
+              previewDados={previewDados}
+              billing={billing}
+              toast={toast}
+              onSair={sair}
+            />
+          }
+        />
+        <Route path="/termos" element={<TermsPage />} />
+      </Routes>
+    </LegalShell>
+  )
 
   let conteudo = null
 
-  if (!preview && !supabaseConfigurado) {
-    conteudo = <ConfiguracaoPendente />
-  } else if (telaCarregando) {
+  if (telaCarregando && !rotaLegal) {
     conteudo = (
       <div className="tela-carregando">
         <div className="spinner" />
         <p>Carregando o Fiado Inteligente...</p>
       </div>
     )
+  } else if (rotaLegal) {
+    conteudo = paginasLegais
+  } else if (!preview && !supabaseConfigurado) {
+    conteudo = <ConfiguracaoPendente />
   } else if (!user) {
     conteudo = (
       <Login
+        preview={preview}
         carregando={authCarregando}
         erro={authErro}
         aviso={authAviso}
@@ -98,6 +133,14 @@ function App() {
           setAuthAviso('')
           try {
             const data = await auth.cadastrar(email, senha)
+            const novoUsuario = data?.user || data?.session?.user
+            if (novoUsuario?.id) {
+              try {
+                await registrarConsentimento(novoUsuario.id, email)
+              } catch {
+                // consentimento local já foi aceito no formulário
+              }
+            }
             if (data?.session) {
               toast.mostrar('Conta criada. Você já pode usar o sistema.', 'sucesso')
             } else {
@@ -114,9 +157,7 @@ function App() {
   } else {
     conteudo = (
       <Routes>
-        <Route
-          element={<AppShell user={user} preview={preview} fiado={fiado} onSair={sair} />}
-        >
+        <Route element={<AppShell user={user} preview={preview} fiado={fiado} onSair={sair} />}>
           <Route path="/" element={<DividasPage fiado={fiado} billing={billing} toast={toast} preview={preview} />} />
           <Route path="/clientes" element={<ClientesPage fiado={fiado} billing={billing} toast={toast} preview={preview} />} />
           <Route
@@ -132,6 +173,7 @@ function App() {
   return (
     <>
       {conteudo}
+      <PrivacyBanner preview={preview} />
       <ToastStack toasts={toast.toasts} onRemover={toast.remover} />
     </>
   )

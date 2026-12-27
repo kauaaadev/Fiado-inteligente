@@ -1,0 +1,54 @@
+import { DATA_DOCUMENTOS } from '../utils/lgpd.js'
+
+function TermsPage() {
+  return (
+    <article className="documento-legal">
+      <p className="plano-kicker">Atualizado em {DATA_DOCUMENTOS}</p>
+      <h1>Termos de Uso</h1>
+      <p>
+        Estes termos regulam o uso do Fiado Inteligente, um sistema SaaS para a loja controlar o fiado.
+      </p>
+
+      <h2>Conta e uso</h2>
+      <p>
+        Você precisa de uma conta com e-mail e senha. É responsável por manter a senha em sigilo e por
+        usar o sistema só para a própria loja.
+      </p>
+
+      <h2>Plano Grátis e planos pagos</h2>
+      <p>
+        O plano Grátis pode ser usado sem mensalidade, com limite de 15 clientes e 30 dívidas em aberto.
+        O Plano VIP e o Loja Pro liberam recursos extras, como cadastros ilimitados, WhatsApp com nome
+        da loja, abatimento, alertas, CSV e resumo financeiro.
+      </p>
+
+      <h2>Teste VIP de 30 dias</h2>
+      <p>
+        O teste do Plano VIP dura 30 dias e só começa depois de configurar um método de pagamento:
+        cartão via checkout, Pix Automático ou boleto recorrente. A cobrança automática fica marcada
+        para a data de vencimento. Você pode cancelar a renovação a qualquer momento antes dessa data
+        e continuar no teste até o fim do período.
+      </p>
+
+      <h2>Dados dos clientes da loja</h2>
+      <p>
+        A loja é responsável pelos dados dos clientes que cadastra: nome, telefone, valores e
+        observações. Só cadastre dados necessários e use a cobrança no WhatsApp de forma respeitosa.
+      </p>
+
+      <h2>Pagamentos</h2>
+      <p>
+        Valores aparecem em reais. O checkout, quando ligado, acontece no Mercado Pago, Stripe ou Asaas.
+        O Fiado Inteligente não pede número completo de cartão nem CVV nesta aplicação.
+      </p>
+
+      <h2>Encerramento</h2>
+      <p>
+        Você pode pedir a exclusão da conta no Portal LGPD. Podemos suspender contas que violem estes
+        termos ou a lei.
+      </p>
+    </article>
+  )
+}
+
+export default TermsPage

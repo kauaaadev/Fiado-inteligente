@@ -3,6 +3,7 @@ import { apenasDigitos, parseValorMonetario } from './format.js'
 export function validarEmail(email) {
   const valor = String(email || '').trim()
   if (!valor) return 'Informe o e-mail.'
+  if (valor.length > 120) return 'O e-mail está longo demais.'
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(valor)) return 'Digite um e-mail válido.'
   return ''
 }
@@ -11,6 +12,7 @@ export function validarSenha(senha) {
   const valor = String(senha || '')
   if (!valor) return 'Informe a senha.'
   if (valor.length < 6) return 'A senha precisa ter pelo menos 6 caracteres.'
+  if (valor.length > 72) return 'A senha está longa demais.'
   return ''
 }
 
@@ -31,8 +33,14 @@ export function validarDivida(form) {
 
   if (!nome) erros.nome = 'Informe o nome do cliente.'
   else if (nome.length < 2) erros.nome = 'O nome precisa ter pelo menos 2 letras.'
+  else if (nome.length > 80) erros.nome = 'O nome pode ter no máximo 80 caracteres.'
 
   if (!produto) erros.produto = 'Informe o produto ou a descrição.'
+  else if (produto.length > 120) erros.produto = 'A descrição pode ter no máximo 120 caracteres.'
+
+  if (String(form.observacao || '').length > 500) {
+    erros.observacao = 'A observação pode ter no máximo 500 caracteres.'
+  }
 
   if (!Number.isFinite(valor) || valor <= 0) {
     erros.valor = 'Informe um valor maior que zero.'
@@ -52,6 +60,11 @@ export function validarCliente(form) {
 
   if (!nome) erros.nome = 'Informe o nome do cliente.'
   else if (nome.length < 2) erros.nome = 'O nome precisa ter pelo menos 2 letras.'
+  else if (nome.length > 80) erros.nome = 'O nome pode ter no máximo 80 caracteres.'
+
+  if (String(form.observacao || '').length > 500) {
+    erros.observacao = 'A observação pode ter no máximo 500 caracteres.'
+  }
 
   const telefoneErro = validarTelefoneOpcional(form.telefone)
   if (telefoneErro) erros.telefone = telefoneErro

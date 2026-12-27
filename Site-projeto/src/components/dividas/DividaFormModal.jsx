@@ -96,6 +96,7 @@ function DividaFormModal({ aberto, divida, clientes, salvando, onSalvar, onFecha
           <input
             id="nome"
             value={form.nome}
+            maxLength={80}
             onChange={(event) => atualizar('nome', event.target.value)}
             placeholder="Ex.: Ana Souza"
           />
@@ -105,6 +106,7 @@ function DividaFormModal({ aberto, divida, clientes, salvando, onSalvar, onFecha
           <input
             id="telefone"
             value={form.telefone}
+            maxLength={16}
             onChange={(event) => atualizar('telefone', formatarTelefone(event.target.value))}
             placeholder="(11) 98888-7777"
             inputMode="tel"
@@ -115,6 +117,7 @@ function DividaFormModal({ aberto, divida, clientes, salvando, onSalvar, onFecha
           <input
             id="produto"
             value={form.produto}
+            maxLength={120}
             onChange={(event) => atualizar('produto', event.target.value)}
             placeholder="Ex.: Cesta básica"
           />
@@ -145,6 +148,7 @@ function DividaFormModal({ aberto, divida, clientes, salvando, onSalvar, onFecha
             id="observacao"
             rows="3"
             value={form.observacao}
+            maxLength={500}
             onChange={(event) => atualizar('observacao', event.target.value)}
             placeholder="Ex.: combinou de pagar na sexta"
           />

@@ -1,12 +1,16 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import Campo from '../ui/Campo.jsx'
 import ThemeToggle from '../ui/ThemeToggle.jsx'
+import LegalFooter from '../layout/LegalFooter.jsx'
 import { temErros, validarEmail, validarSenha } from '../../utils/validacao.js'
+import { comPreview } from '../../utils/rotas.js'
 
-function Login({ onEntrar, onCadastrar, carregando, erro, aviso }) {
+function Login({ onEntrar, onCadastrar, carregando, erro, aviso, preview = false }) {
   const [email, setEmail] = useState('')
   const [senha, setSenha] = useState('')
   const [modo, setModo] = useState('entrar')
+  const [aceitouTermos, setAceitouTermos] = useState(false)
   const [erros, setErros] = useState({})
 
   async function enviar(event) {
@@ -14,6 +18,9 @@ function Login({ onEntrar, onCadastrar, carregando, erro, aviso }) {
     const proximos = {
       email: validarEmail(email),
       senha: validarSenha(senha),
+    }
+    if (modo === 'cadastrar' && !aceitouTermos) {
+      proximos.termos = 'Para criar a conta, aceite os Termos de Uso e a Política de Privacidade.'
     }
     setErros(proximos)
     if (temErros(proximos)) return
@@ -62,6 +69,7 @@ function Login({ onEntrar, onCadastrar, carregando, erro, aviso }) {
               type="email"
               autoComplete="email"
               placeholder="seu@email.com"
+              maxLength={120}
               value={email}
               onChange={(event) => setEmail(event.target.value)}
             />
@@ -72,10 +80,27 @@ function Login({ onEntrar, onCadastrar, carregando, erro, aviso }) {
               type="password"
               autoComplete={modo === 'entrar' ? 'current-password' : 'new-password'}
               placeholder="Sua senha"
+              maxLength={72}
               value={senha}
               onChange={(event) => setSenha(event.target.value)}
             />
           </Campo>
+
+          {modo === 'cadastrar' ? (
+            <label className={`consentimento-lgpd ${erros.termos ? 'campo-erro' : ''}`}>
+              <input
+                type="checkbox"
+                checked={aceitouTermos}
+                onChange={(event) => setAceitouTermos(event.target.checked)}
+              />
+              <span>
+                Li e concordo com os{' '}
+                <Link to={comPreview('/termos', preview)} target="_blank" rel="noopener noreferrer">Termos de Uso</Link> e a{' '}
+                <Link to={comPreview('/privacidade', preview)} target="_blank" rel="noopener noreferrer">Política de Privacidade</Link> (LGPD)
+              </span>
+            </label>
+          ) : null}
+          {erros.termos ? <small className="campo-mensagem">{erros.termos}</small> : null}
 
           {erro ? <p className="alerta-erro">{erro}</p> : null}
           {aviso ? <p className="alerta-ok">{aviso}</p> : null}
@@ -95,6 +120,7 @@ function Login({ onEntrar, onCadastrar, carregando, erro, aviso }) {
         >
           {modo === 'entrar' ? 'Ainda não tem conta? Criar agora' : 'Já tenho conta. Entrar'}
         </button>
+        <LegalFooter preview={preview} />
       </section>
     </div>
   )

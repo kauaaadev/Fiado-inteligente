@@ -29,6 +29,7 @@ Site-projeto/
   supabase/migrations/
     0001_init.sql
     0002_complete_mvp.sql
+    0003_lgpd_and_security.sql
 ```
 
 ## Rotas SPA
@@ -38,6 +39,9 @@ O aplicativo é uma SPA com React Router. A troca de tela não recarrega a pági
 - `/` — Dívidas
 - `/clientes` — Clientes
 - `/pagamentos` — Planos e pagamentos da assinatura
+- `/privacidade` — Política de Privacidade
+- `/lgpd` — Portal LGPD
+- `/termos` — Termos de Uso
 
 No Docker, o `nginx.conf` usa `try_files $uri $uri/ /index.html;` para essas rotas funcionarem também ao atualizar a página.
 
@@ -58,6 +62,8 @@ No Docker, o `nginx.conf` usa `try_files $uri $uri/ /index.html;` para essas rot
 - Teste de 30 dias do VIP só depois de configurar cartão via gateway, Pix Automático ou boleto recorrente
 - Página de pagamentos com plano atual, ciclo mensal/anual, comparativo, faturas e FAQ
 - Checkout preparado para Mercado Pago, Stripe ou Asaas, sem coletar número de cartão nem CVV no frontend
+- Política de Privacidade, Portal LGPD e Termos de Uso, com exportação JSON e exclusão confirmada
+- Consentimento LGPD no cadastro e aviso de armazenamento local na primeira visita
 
 ## 1. Configurar o `.env`
 
@@ -84,10 +90,13 @@ No SQL Editor do Supabase:
 
 1. Se a tabela `dividas` ainda não existir, rode `supabase/migrations/0001_init.sql`.
 2. Em seguida, rode `supabase/migrations/0002_complete_mvp.sql`.
+3. Depois, rode `supabase/migrations/0003_lgpd_and_security.sql`.
 
 O arquivo `0002_complete_mvp.sql` é idempotente: pode ser executado de novo com segurança. Ele cria as tabelas `clientes`, `assinaturas` e `faturas`, adiciona as colunas novas em `dividas` (`status`, `valor_pago`, `pago_em`, `observacao`, `telefone`, `cliente_id`) e os campos da assinatura (`plan`, `status`, `trial_started_at`, `trial_ends_at`, `next_billing_date`, `payment_method_type`, `payment_method_label`, `payment_method_configured`, `auto_renew`, `store_name`). Também aplica as regras de segurança (RLS).
 
 Se o `0002` ainda não tiver sido executado, o aplicativo não quebra: aparece um aviso pedindo para rodar o SQL, o cadastro básico continua funcionando e a página de pagamentos mostra o plano Grátis. O método de pagamento, quando configurado nesse intervalo, fica só com tipo e rótulo mascarado.
+
+O `0003_lgpd_and_security.sql` também é idempotente. Ele reforça o RLS com `auth.uid() = user_id` e cria as tabelas `consentimentos_lgpd` e `lgpd_solicitacoes`. Se ainda não tiver sido executado, o portal LGPD continua exportando e registrando o pedido no navegador.
 
 No painel de autenticação, deixe o login por e-mail e senha habilitado.
 
@@ -115,7 +124,7 @@ Com o `.env` já preenchido:
 docker compose up --build
 ```
 
-Depois abra [http://localhost:8080](http://localhost:8080). As rotas `/clientes` e `/pagamentos` também funcionam nesse endereço.
+Depois abra [http://localhost:8080](http://localhost:8080). As rotas `/clientes`, `/pagamentos`, `/privacidade`, `/lgpd` e `/termos` também funcionam nesse endereço.
 
 Para parar:
 
