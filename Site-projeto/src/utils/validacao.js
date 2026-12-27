@@ -84,5 +84,5 @@ export function validarAbatimento(valorInformado, saldoRestante) {
 }
 
 export function temErros(erros) {
-  return Object.keys(erros || {}).length > 0
+  return Object.values(erros || {}).some((mensagem) => Boolean(String(mensagem || '').trim()))
 }
