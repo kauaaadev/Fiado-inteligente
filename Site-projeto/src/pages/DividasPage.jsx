@@ -9,6 +9,7 @@ import DividaFormModal from '../components/dividas/DividaFormModal.jsx'
 import AbaterValorModal from '../components/dividas/AbaterValorModal.jsx'
 import TelefoneRapidoModal from '../components/clientes/TelefoneRapidoModal.jsx'
 import AvisoLimite from '../components/dividas/AvisoLimite.jsx'
+import AdSenseBanner from '../components/ads/AdSenseBanner.jsx'
 import { calcularKpis, contarPorStatus, filtrarDividas, saldoAberto } from '../utils/dividas.js'
 import { formatarData, formatarMoeda, parseValorMonetario } from '../utils/format.js'
 import { montarLinkWhatsApp } from '../utils/whatsapp.js'
@@ -253,6 +254,8 @@ function DividasPage({ fiado, billing, toast, preview }) {
           </ol>
         </section>
       ) : null}
+
+      <AdSenseBanner billing={billing} preview={preview} />
 
       <ConfirmModal
         aberto={confirmar.aberto}

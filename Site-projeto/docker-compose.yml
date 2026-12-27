@@ -5,6 +5,8 @@ services:
       args:
         VITE_SUPABASE_URL: ${VITE_SUPABASE_URL}
         VITE_SUPABASE_ANON_KEY: ${VITE_SUPABASE_ANON_KEY}
+        VITE_ADSENSE_CLIENT_ID: ${VITE_ADSENSE_CLIENT_ID}
+        VITE_ADSENSE_SLOT_MAIN: ${VITE_ADSENSE_SLOT_MAIN}
     ports:
       - "8080:80"
     restart: unless-stopped

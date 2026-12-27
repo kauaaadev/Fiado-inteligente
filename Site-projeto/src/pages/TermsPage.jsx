@@ -17,9 +17,10 @@ function TermsPage() {
 
       <h2>Plano Grátis e planos pagos</h2>
       <p>
-        O plano Grátis pode ser usado sem mensalidade, com limite de 15 clientes e 30 dívidas em aberto.
-        O Plano VIP e o Loja Pro liberam recursos extras, como cadastros ilimitados, WhatsApp com nome
-        da loja, abatimento, alertas, CSV e resumo financeiro.
+        O plano Grátis pode ser usado sem mensalidade, com limite de 15 clientes e 30 dívidas em aberto,
+        e pode exibir anúncios do Google AdSense conforme a escolha de cookies.
+        O Plano VIP e o Loja Pro liberam recursos extras, como cadastros ilimitados, uso sem anúncios,
+        WhatsApp com nome da loja, abatimento, alertas, CSV e resumo financeiro.
       </p>
 
       <h2>Teste VIP de 30 dias</h2>

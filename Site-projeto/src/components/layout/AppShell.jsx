@@ -3,13 +3,15 @@ import Header from './Header.jsx'
 import AppNav from './AppNav.jsx'
 import Banner from '../ui/Banner.jsx'
 import LegalFooter from './LegalFooter.jsx'
+import VipWelcomePopup from '../billing/VipWelcomePopup.jsx'
 
-function AppShell({ user, preview, fiado, onSair }) {
+function AppShell({ user, preview, fiado, billing, onSair }) {
   const migracaoPendente = !fiado.capacidades.colunasCompletas || !fiado.capacidades.tabelaClientes
 
   return (
     <div className="app-shell">
       <Header email={user.email} onSair={onSair} preview={preview} />
+      <VipWelcomePopup billing={billing} preview={preview} />
       <main className="conteudo">
         {migracaoPendente && !preview ? (
           <Banner titulo="Atualize o banco para liberar o sistema completo">

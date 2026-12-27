@@ -17,7 +17,7 @@ const PERGUNTAS = [
   {
     pergunta: 'O que o VIP libera na hora?',
     resposta:
-      'Clientes e dívidas ilimitados, WhatsApp com nome da loja, abater valor, histórico, alertas de atraso, CSV e resumo financeiro avançado.',
+      'Clientes e dívidas ilimitados, sem anúncios, WhatsApp com nome da loja, abater valor, histórico, alertas de atraso, CSV e resumo financeiro avançado.',
   },
 ]
 

@@ -15,6 +15,7 @@ export const PLANOS = [
       alertasAtraso: false,
       exportacaoCsv: false,
       resumoAvancado: false,
+      semAnuncios: false,
     },
     recursos: [
       'Até 15 clientes',
@@ -41,9 +42,11 @@ export const PLANOS = [
       alertasAtraso: true,
       exportacaoCsv: true,
       resumoAvancado: true,
+      semAnuncios: true,
     },
     recursos: [
       'Clientes e dívidas ilimitados',
+      'Sem anúncios',
       'WhatsApp em 1 clique com nome da loja',
       'Abater valor e histórico completo',
       'Alertas de atraso acima de 30 dias',
@@ -68,9 +71,11 @@ export const PLANOS = [
       alertasAtraso: true,
       exportacaoCsv: true,
       resumoAvancado: true,
+      semAnuncios: true,
     },
     recursos: [
       'Tudo do Plano VIP',
+      'Sem anúncios',
       'Prioridade no suporte',
       'Resumo financeiro avançado',
       '30 dias grátis com renovação automática',

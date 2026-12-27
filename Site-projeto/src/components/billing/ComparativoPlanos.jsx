@@ -6,6 +6,7 @@ const LINHAS = [
   ['Alertas de atraso', 'Não', 'Sim', 'Sim'],
   ['Exportação CSV', 'Não', 'Sim', 'Sim'],
   ['Resumo financeiro avançado', 'Não', 'Sim', 'Sim'],
+  ['Sem anúncios', 'Não', 'Sim', 'Sim'],
   ['Suporte dedicado', 'Não', 'Não', 'Sim'],
 ]
 

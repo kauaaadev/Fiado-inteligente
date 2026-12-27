@@ -110,6 +110,10 @@ body.modal-aberto {
   overflow: hidden;
 }
 
+body.cookies-abertos {
+  padding-bottom: 320px;
+}
+
 button,
 input,
 select,

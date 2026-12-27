@@ -14,18 +14,20 @@ Sistema SaaS para a loja controlar o fiado: clientes, dívidas, pagamentos parci
 Site-projeto/
   src/
     components/
+      ads/           Espaço de anúncio do Google AdSense no plano Grátis
       auth/          Login e criação de conta
-      billing/       Planos, faturas, checkout e FAQ da assinatura
+      billing/       Planos, faturas, checkout, FAQ e aviso do VIP
       clientes/      Cartões e formulários de clientes
       dividas/       KPIs, filtros, cartões e pagamentos do fiado
       layout/        Cabeçalho, navegação SPA e casca das páginas
+      legal/         Banner de cookies e consentimento
       ui/            Modal, toast, banner, skeleton e estados vazios
     hooks/           Autenticação, tema, toasts, fiado e cobrança
     pages/           Dívidas, Clientes e Pagamentos
     preview/         Dados de exemplo só no modo de desenvolvimento
-    services/        Supabase, dívidas, clientes, cobrança e detecção do banco
+    services/        Supabase, dívidas, clientes, cobrança, LGPD e AdSense
     styles/          Estilos globais e da aplicação
-    utils/           Moeda, datas, validação, WhatsApp, planos e rotas
+    utils/           Moeda, datas, validação, WhatsApp, planos, rotas e cookies
   supabase/migrations/
     0001_init.sql
     0002_complete_mvp.sql
@@ -58,12 +60,15 @@ No Docker, o `nginx.conf` usa `try_files $uri $uri/ /index.html;` para essas rot
 - Página de clientes com saldo em aberto e quantidade de dívidas
 - Botão **Cobrar no WhatsApp** com mensagem pronta em português
 - Plano **Grátis** com uso real: até 15 clientes e 30 dívidas em aberto, com barras de uso e aviso perto do limite
-- **Plano VIP** e **Loja Pro** com clientes e dívidas ilimitados, WhatsApp com nome da loja, abater valor, histórico, alertas de atraso, CSV e resumo financeiro
+- **Plano VIP** e **Loja Pro** com clientes e dívidas ilimitados, sem anúncios, WhatsApp com nome da loja, abater valor, histórico, alertas de atraso, CSV e resumo financeiro
 - Teste de 30 dias do VIP só depois de configurar cartão via gateway, Pix Automático ou boleto recorrente
 - Página de pagamentos com plano atual, ciclo mensal/anual, comparativo, faturas e FAQ
 - Checkout preparado para Mercado Pago, Stripe ou Asaas, sem coletar número de cartão nem CVV no frontend
 - Política de Privacidade, Portal LGPD e Termos de Uso, com exportação JSON e exclusão confirmada
-- Consentimento LGPD no cadastro e aviso de armazenamento local na primeira visita
+- Consentimento LGPD no cadastro
+- Banner de cookies com Aceitar todos, Apenas essenciais e Preferências
+- Aviso do Plano VIP ao entrar, só para quem está no Grátis
+- Google AdSense no plano Grátis, nas telas de dívidas e clientes; VIP e Loja Pro não carregam anúncio
 
 ## 1. Configurar o `.env`
 
@@ -81,6 +86,15 @@ VITE_SUPABASE_ANON_KEY=sua-chave-anon-ou-publishable
 ```
 
 Esses valores ficam no painel do Supabase em **Project Settings > API**.
+
+Quando o Google AdSense estiver aprovado, acrescente também:
+
+```env
+VITE_ADSENSE_CLIENT_ID=ca-pub-XXXXXXXXXXXXXXXX
+VITE_ADSENSE_SLOT_MAIN=1234567890
+```
+
+Sem essas duas variáveis, o plano Grátis mostra um espaço de anúncio de teste com o link **Remover anúncios com o Plano VIP**. O VIP e o Loja Pro não mostram esse espaço e não carregam o script do AdSense.
 
 **Importante:** o arquivo `.env` não deve ser enviado para o GitHub. Ele já está no `.gitignore`.
 
@@ -142,3 +156,4 @@ As variáveis do Vite entram no aplicativo **na hora do build**. Se você mudar 
 4. Quando quitar, use **Quitar / Já pagou**. O registro fica no histórico.
 5. Em **Clientes**, acompanhe o saldo de cada pessoa e use **Cobrar no WhatsApp**.
 6. Em **Pagamentos**, acompanhe o uso do Grátis, ative o teste VIP de 30 dias com um método de pagamento e consulte as faturas.
+7. Na primeira visita, escolha os cookies. No Grátis, o espaço de anúncio aparece em Dívidas e Clientes depois dessa escolha. Ao ativar o VIP, o anúncio some e o aviso do VIP não volta a abrir na mesma sessão.

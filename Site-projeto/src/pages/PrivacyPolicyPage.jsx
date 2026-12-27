@@ -1,3 +1,4 @@
+import { abrirPreferenciasCookies } from '../utils/cookieConsent.js'
 import { CONTATO_PRIVACIDADE, DATA_DOCUMENTOS } from '../utils/lgpd.js'
 
 function PrivacyPolicyPage() {
@@ -23,28 +24,45 @@ function PrivacyPolicyPage() {
         <li>Registros de dívidas, pagamentos parciais, quitação e datas.</li>
         <li>Metadados da assinatura: plano, teste VIP, método mascarado e faturas.</li>
         <li>Registro de consentimento LGPD, com versão e data.</li>
+        <li>Preferência de cookies, com versão, escolha e data, salva no navegador.</li>
       </ul>
 
       <h2>Bases legais</h2>
       <ul>
         <li>Execução de contrato, para manter a conta e o controle do fiado.</li>
-        <li>Consentimento, no cadastro e em comunicações opcionais.</li>
+        <li>Consentimento, no cadastro, nos cookies de anúncio e em comunicações opcionais.</li>
         <li>Legítimo interesse, para segurança da conta e prevenção a abuso.</li>
         <li>Cumprimento de obrigação legal, quando a lei exigir guarda ou resposta.</li>
       </ul>
 
+      <h2>Cookies e armazenamento local</h2>
+      <p>
+        Usamos cookies e armazenamento local essenciais para manter a sessão de login, a segurança da
+        navegação e a preferência de tema. No plano Grátis, o Google AdSense pode usar cookies de
+        anúncio depois da sua escolha. Se você aceitar só os cookies essenciais, os anúncios, quando
+        exibidos, ficam no modo não personalizado. A escolha fica no navegador com versão e data, e
+        pode ser alterada a qualquer momento em Gerenciar cookies.
+      </p>
+      <p>
+        <button type="button" className="botao botao-secundario" onClick={abrirPreferenciasCookies}>
+          Gerenciar cookies
+        </button>
+      </p>
+
       <h2>Onde os dados ficam</h2>
       <p>
         Os dados da aplicação ficam no Supabase, com regras de segurança (RLS) para cada usuário ver
-        só os próprios registros. A sessão de login e a preferência de tema ficam no armazenamento local
-        do navegador. Não usamos rastreadores de anúncio.
+        só os próprios registros. A sessão de login, o tema e a preferência de cookies ficam no
+        armazenamento local do navegador.
       </p>
 
       <h2>Compartilhamento</h2>
       <p>
-        Não vendemos dados. O WhatsApp só é aberto quando a loja clica em cobrar, e a mensagem sai no
-        aplicativo da própria loja. Provedores de pagamento, quando ligados, recebem só o necessário
-        para a assinatura. Não gravamos número completo de cartão nem CVV.
+        Não vendemos dados da loja. O WhatsApp só é aberto quando a loja clica em cobrar, e a mensagem
+        sai no aplicativo da própria loja. Provedores de pagamento, quando ligados, recebem só o
+        necessário para a assinatura. Não gravamos número completo de cartão nem CVV. No plano Grátis,
+        o Google AdSense pode receber dados técnicos do navegador para exibir anúncios, conforme a
+        escolha de cookies. Planos VIP e Loja Pro não carregam anúncios.
       </p>
 
       <h2>Retenção</h2>
@@ -57,7 +75,7 @@ function PrivacyPolicyPage() {
       <h2>Seus direitos</h2>
       <p>
         Você pode confirmar, acessar, corrigir, exportar e pedir a exclusão dos dados no Portal LGPD.
-        Também pode revogar o consentimento dado no cadastro.
+        Também pode revogar o consentimento dado no cadastro e mudar a escolha de cookies.
       </p>
     </article>
   )

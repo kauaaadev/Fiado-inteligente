@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import Login from './components/auth/Login.jsx'
 import ToastStack from './components/ui/ToastStack.jsx'
-import PrivacyBanner from './components/ui/PrivacyBanner.jsx'
+import CookieConsentBanner from './components/legal/CookieConsentBanner.jsx'
 import AppShell from './components/layout/AppShell.jsx'
 import LegalShell from './components/layout/LegalShell.jsx'
 import ConfiguracaoPendente from './pages/ConfiguracaoPendente.jsx'
@@ -157,7 +157,7 @@ function App() {
   } else {
     conteudo = (
       <Routes>
-        <Route element={<AppShell user={user} preview={preview} fiado={fiado} onSair={sair} />}>
+        <Route element={<AppShell user={user} preview={preview} fiado={fiado} billing={billing} onSair={sair} />}>
           <Route path="/" element={<DividasPage fiado={fiado} billing={billing} toast={toast} preview={preview} />} />
           <Route path="/clientes" element={<ClientesPage fiado={fiado} billing={billing} toast={toast} preview={preview} />} />
           <Route
@@ -173,7 +173,7 @@ function App() {
   return (
     <>
       {conteudo}
-      <PrivacyBanner preview={preview} />
+      <CookieConsentBanner preview={preview} />
       <ToastStack toasts={toast.toasts} onRemover={toast.remover} />
     </>
   )

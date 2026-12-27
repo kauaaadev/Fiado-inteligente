@@ -8,6 +8,7 @@ import { saldoAberto } from '../utils/dividas.js'
 import { normalizarTexto } from '../utils/format.js'
 import { montarLinkWhatsApp } from '../utils/whatsapp.js'
 import AvisoLimite from '../components/dividas/AvisoLimite.jsx'
+import AdSenseBanner from '../components/ads/AdSenseBanner.jsx'
 import { planoDaAssinatura, usoDoLimite } from '../utils/planos.js'
 
 function ClientesPage({ fiado, billing, toast, preview }) {
@@ -132,6 +133,8 @@ function ClientesPage({ fiado, billing, toast, preview }) {
           ))}
         </section>
       )}
+
+      <AdSenseBanner billing={billing} preview={preview} />
 
       <ClienteFormModal
         aberto={clienteForm.aberto}
