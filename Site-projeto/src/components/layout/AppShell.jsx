@@ -6,7 +6,10 @@ import LegalFooter from './LegalFooter.jsx'
 import VipWelcomePopup from '../billing/VipWelcomePopup.jsx'
 
 function AppShell({ user, preview, fiado, billing, onSair }) {
-  const migracaoPendente = !fiado.capacidades.colunasCompletas || !fiado.capacidades.tabelaClientes
+  const migracaoPendente =
+    fiado.capacidades.verificado &&
+    !fiado.carregando &&
+    (!fiado.capacidades.colunasCompletas || !fiado.capacidades.tabelaClientes)
 
   return (
     <div className="app-shell">
@@ -17,6 +20,11 @@ function AppShell({ user, preview, fiado, billing, onSair }) {
           <Banner titulo="Atualize o banco para liberar o sistema completo">
             No SQL Editor do Supabase, execute o arquivo <code>supabase/migrations/0002_complete_mvp.sql</code>.
             Enquanto isso, o aplicativo continua listando e cadastrando dívidas com os campos básicos.
+            {fiado.capacidades.detalheErro ? (
+              <small className="banner-detalhe">
+                <code>{fiado.capacidades.detalheErro}</code>
+              </small>
+            ) : null}
           </Banner>
         ) : null}
 

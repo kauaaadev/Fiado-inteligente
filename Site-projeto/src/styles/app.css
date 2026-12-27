@@ -435,6 +435,12 @@
   margin-bottom: 4px;
 }
 
+.banner-detalhe {
+  display: block;
+  margin-top: 8px;
+  color: var(--muted);
+}
+
 .estado-vazio {
   text-align: center;
   padding: 42px 20px;

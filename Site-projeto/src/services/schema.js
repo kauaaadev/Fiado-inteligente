@@ -28,27 +28,47 @@ export function erroDeTabelaAusente(error) {
   )
 }
 
+function detalheDeErro(tabela, error) {
+  if (!error) return ''
+  const codigo = error.code || 'sem-codigo'
+  const mensagem = error.message || error.details || error.hint || 'erro sem mensagem'
+  return `${tabela}: [${codigo}] ${mensagem}`
+}
+
 export async function detectarCapacidades() {
   const capacidades = {
-    colunasCompletas: false,
-    tabelaClientes: false,
+    colunasCompletas: true,
+    tabelaClientes: true,
+    detalheErro: '',
+    verificado: false,
   }
 
-  if (!supabase) return capacidades
+  if (!supabase) {
+    capacidades.verificado = true
+    return capacidades
+  }
 
   const { error: erroDividas } = await supabase
     .from('dividas')
     .select(`id, ${COLUNAS_NOVAS}`)
     .limit(1)
 
-  capacidades.colunasCompletas = !erroDividas
+  if (erroDividas) capacidades.colunasCompletas = false
 
   const { error: erroClientes } = await supabase
     .from('clientes')
     .select('id, user_id, nome, telefone, observacao')
     .limit(1)
 
-  capacidades.tabelaClientes = !erroClientes
+  if (erroClientes) capacidades.tabelaClientes = false
 
+  if (erroDividas || erroClientes) {
+    console.warn('[Fiado] Erro ao verificar schema no Supabase:', { erroDividas, erroClientes })
+    capacidades.detalheErro = [detalheDeErro('dividas', erroDividas), detalheDeErro('clientes', erroClientes)]
+      .filter(Boolean)
+      .join(' · ')
+  }
+
+  capacidades.verificado = true
   return capacidades
 }
