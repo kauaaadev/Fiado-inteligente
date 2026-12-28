@@ -4,12 +4,15 @@ function mensagemNaoPublicada(nome) {
   if (nome === 'delete-account') {
     return 'A exclusão completa da conta ainda não foi publicada no Supabase. Publique a função delete-account e tente de novo.'
   }
+  if (nome === 'mp-cancel-subscription') {
+    return 'O cancelamento da renovação ainda não foi publicado no Supabase. Publique a função mp-cancel-subscription e tente de novo.'
+  }
   return 'O checkout do Mercado Pago ainda não foi publicado no Supabase. Publique a função mp-create-subscription e tente de novo.'
 }
 
 function textoDoCorpo(corpo) {
   if (!corpo || typeof corpo !== 'object') return ''
-  return corpo.erro || corpo.message || corpo.detalhe?.message || ''
+  return corpo.erro || ''
 }
 
 async function lerCorpoDoErro(error) {
@@ -23,12 +26,7 @@ async function lerCorpoDoErro(error) {
     const corpo = await contexto.json()
     return { status, corpo }
   } catch {
-    try {
-      const texto = await contexto.text()
-      return { status, corpo: texto ? { message: texto } : null }
-    } catch {
-      return { status, corpo: null }
-    }
+    return { status, corpo: null }
   }
 }
 
@@ -43,6 +41,14 @@ function falhaDeRede(error) {
   )
 }
 
+function registrarFalha(nome, status, error) {
+  console.error('[Fiado] Falha na função', {
+    nome,
+    status: status || null,
+    tipo: error?.name || 'erro',
+  })
+}
+
 export async function chamarFuncao(nome, body = {}) {
   if (!supabase) {
     throw new Error('Configure o arquivo .env com os dados do Supabase.')
@@ -55,16 +61,13 @@ export async function chamarFuncao(nome, body = {}) {
   const detalhe = textoDoCorpo(corpo) || data?.erro || ''
 
   if (status === 404 || (!status && falhaDeRede(error))) {
-    console.error('[Fiado] Função indisponível:', { nome, status, error, corpo, data })
+    registrarFalha(nome, status, error)
     throw new Error(mensagemNaoPublicada(nome))
   }
 
-  console.error('[Fiado] Erro na Edge Function:', { nome, status, error, corpo, data })
+  registrarFalha(nome, status, error)
 
-  if (detalhe && status) {
-    throw new Error(`${detalhe} (HTTP ${status})`)
-  }
   if (detalhe) throw new Error(detalhe)
-  if (status) throw new Error(`A função ${nome} falhou (HTTP ${status}).`)
-  throw new Error(error?.message || 'Não foi possível concluir a operação.')
+  if (status) throw new Error(`Não foi possível concluir a operação (HTTP ${status}).`)
+  throw new Error('Não foi possível concluir a operação.')
 }

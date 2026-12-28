@@ -95,7 +95,7 @@ function LgpdPage({ user, preview, previewDados, billing, toast, onSair }) {
       <Modal
         aberto={modalAberto}
         titulo="Confirmar exclusão dos dados"
-        descricao="Essa ação apaga os registros da aplicação e a conta de login. Não dá para desfazer."
+        descricao="Essa ação cancela a assinatura no Mercado Pago, apaga os registros da aplicação e a conta de login. Não dá para desfazer."
         onFechar={() => setModalAberto(false)}
         tamanho="sm"
       >

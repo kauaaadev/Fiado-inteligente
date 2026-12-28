@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import Banner from '../components/ui/Banner.jsx'
 import Skeleton from '../components/ui/Skeleton.jsx'
+import ConfirmModal from '../components/ui/ConfirmModal.jsx'
 import PlanoAtualBanner from '../components/billing/PlanoAtualBanner.jsx'
 import CicloToggle from '../components/billing/CicloToggle.jsx'
 import PlanoCard from '../components/billing/PlanoCard.jsx'
@@ -10,7 +11,7 @@ import FaturasTabela from '../components/billing/FaturasTabela.jsx'
 import FaqCobranca from '../components/billing/FaqCobranca.jsx'
 import UsoLimites from '../components/billing/UsoLimites.jsx'
 import ComparativoPlanos from '../components/billing/ComparativoPlanos.jsx'
-import { PLANOS, planoDaAssinatura } from '../utils/planos.js'
+import { PLANOS, planoEfetivo } from '../utils/planos.js'
 import { formatarMoeda } from '../utils/format.js'
 import { saldoAberto } from '../utils/dividas.js'
 import { comPreview } from '../utils/rotas.js'
@@ -21,7 +22,13 @@ function PaymentsPage({ fiado, billing, toast, preview }) {
   const [modoTrial, setModoTrial] = useState('ativar')
   const [salvando, setSalvando] = useState(false)
   const [nomeLoja, setNomeLoja] = useState(billing.assinatura.store_name || '')
+  const [cancelarAberto, setCancelarAberto] = useState(false)
+  const [cancelando, setCancelando] = useState(false)
   const [searchParams, setSearchParams] = useSearchParams()
+  const recarregarAssinatura = useRef(billing.recarregar)
+  const mostrarToast = useRef(toast.mostrar)
+  recarregarAssinatura.current = billing.recarregar
+  mostrarToast.current = toast.mostrar
 
   useEffect(() => {
     const retorno = searchParams.get('mp') || searchParams.get('status') || searchParams.get('collection_status')
@@ -38,16 +45,31 @@ function PaymentsPage({ fiado, billing, toast, preview }) {
       failure: 'O checkout não foi concluído. Você pode tentar de novo quando quiser.',
       rejected: 'O pagamento foi recusado. Tente outro meio no Mercado Pago.',
     }
-    toast.mostrar(mapa[retorno] || 'Retorno do Mercado Pago recebido. Atualizando a assinatura.', retorno === 'falha' || retorno === 'failure' || retorno === 'rejected' ? 'erro' : 'sucesso')
-    billing.recarregar()
+    const chaveAviso = `fiado-mp-retorno-${retorno}`
+    if (sessionStorage.getItem(chaveAviso) !== 'visto') {
+      sessionStorage.setItem(chaveAviso, 'visto')
+      mostrarToast.current(
+        mapa[retorno] || 'Retorno do Mercado Pago recebido. Atualizando a assinatura.',
+        retorno === 'falha' || retorno === 'failure' || retorno === 'rejected' ? 'erro' : 'sucesso',
+      )
+    }
+
+    let tentativas = 0
+    let timer = 0
+    const atualizar = () => {
+      recarregarAssinatura.current()
+      tentativas += 1
+      if (tentativas < 4) timer = window.setTimeout(atualizar, 2500)
+    }
+    atualizar()
 
     const proximos = new URLSearchParams(searchParams)
     ;['mp', 'status', 'collection_status', 'preapproval_id', 'payment_id', 'preference_id'].forEach((chave) => {
       proximos.delete(chave)
     })
     setSearchParams(proximos, { replace: true })
-    return undefined
-  }, [])
+    return () => window.clearTimeout(timer)
+  }, [searchParams, setSearchParams])
 
   const uso = useMemo(
     () => ({
@@ -57,7 +79,7 @@ function PaymentsPage({ fiado, billing, toast, preview }) {
     [fiado.clientes.length, fiado.dividas],
   )
 
-  const plano = planoDaAssinatura(billing.assinatura)
+  const plano = planoEfetivo(billing.assinatura)
   const cobrancaPendente =
     !billing.capacidades.tabelaAssinaturas ||
     !billing.capacidades.tabelaFaturas ||
@@ -128,8 +150,8 @@ function PaymentsPage({ fiado, billing, toast, preview }) {
 
       {cobrancaPendente && !preview ? (
         <Banner titulo="A cobrança completa ainda não está no banco">
-          Rode <code>supabase/migrations/0002_complete_mvp.sql</code> no SQL Editor. Enquanto isso, o plano e o
-          método de pagamento ficam salvos neste navegador, sem gravar cartão.
+          Rode as migrations até <code>0005_launch_hardening.sql</code> no SQL Editor. Enquanto isso, o plano
+          fica no Grátis e o checkout não grava a assinatura.
         </Banner>
       ) : null}
 
@@ -142,7 +164,8 @@ function PaymentsPage({ fiado, billing, toast, preview }) {
           <PlanoAtualBanner assinatura={billing.assinatura} />
           <UsoLimites plano={plano} uso={uso} />
 
-          {billing.assinatura.status === 'trial' ? (
+          {(billing.assinatura.status === 'trial' || billing.assinatura.status === 'ativa') &&
+          ['vip', 'loja_pro'].includes(billing.assinatura.plan || billing.assinatura.plano) ? (
             <section className="gestao-assinatura">
               <h2>Gerenciar teste e renovação</h2>
               <p>
@@ -150,32 +173,17 @@ function PaymentsPage({ fiado, billing, toast, preview }) {
                 acontece no vencimento, se a renovação continuar ligada.
               </p>
               <div className="acoes-modal">
-                <button
-                  type="button"
-                  className="botao botao-secundario"
-                  onClick={() => {
-                    setModoTrial('trocar')
-                    setPlanoTrial(plano)
-                  }}
-                >
-                  Trocar método de pagamento
-                </button>
                 {billing.assinatura.auto_renew ? (
                   <button
                     type="button"
                     className="botao botao-fantasma perigo"
-                    onClick={async () => {
-                      try {
-                        await billing.cancelarAutoRenew()
-                        toast.mostrar('Renovação automática cancelada. O VIP segue até o fim do teste.', 'sucesso')
-                      } catch (error) {
-                        toast.mostrar(error.message || 'Não foi possível cancelar a renovação.', 'erro')
-                      }
-                    }}
+                    onClick={() => setCancelarAberto(true)}
                   >
                     Cancelar renovação automática
                   </button>
-                ) : null}
+                ) : (
+                  <p>A renovação automática está desligada. O plano segue até o fim do período já liberado.</p>
+                )}
               </div>
             </section>
           ) : null}
@@ -256,6 +264,32 @@ function PaymentsPage({ fiado, billing, toast, preview }) {
         carregando={salvando}
         onFechar={() => setPlanoTrial(null)}
         onAtivar={ativarTrial}
+      />
+
+      <ConfirmModal
+        aberto={cancelarAberto}
+        titulo="Cancelar renovação automática"
+        mensagem="A próxima cobrança deixa de acontecer. Se você estiver no teste, o plano pago segue até o fim dos 30 dias. Se já houver um ciclo pago, o acesso continua até essa data."
+        confirmarTexto="Cancelar renovação"
+        cancelarTexto="Manter renovação"
+        perigo
+        carregando={cancelando}
+        onFechar={() => setCancelarAberto(false)}
+        onConfirmar={async () => {
+          setCancelando(true)
+          try {
+            const resultado = await billing.cancelarAutoRenew()
+            toast.mostrar(
+              resultado?.mensagem || 'Renovação automática cancelada.',
+              'sucesso',
+            )
+            setCancelarAberto(false)
+          } catch (error) {
+            toast.mostrar(error.message || 'Não foi possível cancelar a renovação.', 'erro')
+          } finally {
+            setCancelando(false)
+          }
+        }}
       />
     </>
   )

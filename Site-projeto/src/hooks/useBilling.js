@@ -119,8 +119,9 @@ export function useBilling(user, preview, previewCobranca) {
 
   async function cancelarAutoRenew() {
     if (preview) return aplicarPreview({ ...assinatura, auto_renew: false })
-    await cancelarRenovacao()
-    return assinatura
+    const resultado = await cancelarRenovacao()
+    await recarregar()
+    return resultado
   }
 
   async function salvarNomeLoja(storeName) {

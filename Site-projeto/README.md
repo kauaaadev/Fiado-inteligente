@@ -33,10 +33,13 @@ Site-projeto/
     0002_complete_mvp.sql
     0003_lgpd_and_security.sql
     0004_lock_subscriptions.sql
+    0005_launch_hardening.sql
   supabase/functions/
     mp-create-subscription/
+    mp-cancel-subscription/
     mp-webhook/
     delete-account/
+  src/config/dadosEmpresa.js
 ```
 
 ## Rotas SPA
@@ -111,7 +114,8 @@ No SQL Editor do Supabase:
 1. Se a tabela `dividas` ainda não existir, rode `supabase/migrations/0001_init.sql`.
 2. Em seguida, rode `supabase/migrations/0002_complete_mvp.sql`.
 3. Depois, rode `supabase/migrations/0003_lgpd_and_security.sql`.
-4. Por último, rode `supabase/migrations/0004_lock_subscriptions.sql`.
+4. Depois, rode `supabase/migrations/0004_lock_subscriptions.sql`.
+5. Por último, rode `supabase/migrations/0005_launch_hardening.sql`.
 
 O arquivo `0002_complete_mvp.sql` é idempotente: pode ser executado de novo com segurança. Ele cria as tabelas `clientes`, `assinaturas` e `faturas`, adiciona as colunas novas em `dividas` (`status`, `valor_pago`, `pago_em`, `observacao`, `telefone`, `cliente_id`) e os campos da assinatura (`plan`, `status`, `trial_started_at`, `trial_ends_at`, `next_billing_date`, `payment_method_type`, `payment_method_label`, `payment_method_configured`, `auto_renew`, `store_name`). Também aplica as regras de segurança (RLS).
 
@@ -121,15 +125,20 @@ O `0003_lgpd_and_security.sql` também é idempotente. Ele reforça o RLS com `a
 
 O `0004_lock_subscriptions.sql` impede o navegador de criar, alterar ou apagar `assinaturas` e `faturas`. A leitura continua só da própria conta. As Edge Functions usam a chave de serviço para gravar o retorno do Mercado Pago.
 
+O `0005_launch_hardening.sql` marca o teste já usado, reforça os limites do Grátis no banco e reaplica a trava de cobrança.
+
 Publique as funções com a CLI do Supabase, na pasta `Site-projeto`:
 
 ```bash
 supabase functions deploy mp-create-subscription
+supabase functions deploy mp-cancel-subscription
 supabase functions deploy mp-webhook --no-verify-jwt
 supabase functions deploy delete-account
 ```
 
-Nas secrets das funções, configure `MP_ACCESS_TOKEN`, `APP_URL` e, se quiser validar o webhook, `MP_WEBHOOK_SECRET`. `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY` já entram no ambiente das funções.
+Nas secrets das funções, configure `MP_ACCESS_TOKEN`, `APP_URL` e `MP_WEBHOOK_SECRET`. O webhook recusa avisos se o segredo estiver vazio. `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY` já entram no ambiente das funções.
+
+O passo a passo do lançamento, com PowerShell e o projeto `oiajrxaececmgwvzteoc`, está em `docs/CHECKLIST_LANCAMENTO.md`. Os dados da empresa ficam só em `src/config/dadosEmpresa.js`.
 
 No painel de autenticação, deixe o login por e-mail e senha habilitado.
 
@@ -147,6 +156,12 @@ Para gerar a versão de produção:
 ```bash
 npm run build
 npm run preview
+```
+
+Para rodar os testes da cobrança e da validação do webhook:
+
+```bash
+npm test
 ```
 
 ## 4. Rodar com Docker

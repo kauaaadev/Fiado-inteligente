@@ -147,11 +147,20 @@ export function planoDaAssinatura(assinatura) {
 export function assinaturaVipAtiva(assinatura) {
   const plano = planoDaAssinatura(assinatura)
   if (plano.id === 'gratis') return false
-  if (assinatura?.status === 'cancelada') return false
+  if (assinatura?.status === 'cancelada' || assinatura?.status === 'pendente' || assinatura?.status === 'atrasada') {
+    return false
+  }
   if (assinatura?.status === 'trial' && assinatura.trial_ends_at) {
     return new Date(assinatura.trial_ends_at).getTime() >= Date.now()
   }
+  if (assinatura?.status === 'ativa' && assinatura.auto_renew === false && assinatura.next_billing_date) {
+    return new Date(assinatura.next_billing_date).getTime() >= Date.now()
+  }
   return assinatura?.status === 'ativa' || assinatura?.status === 'trial'
+}
+
+export function planoEfetivo(assinatura) {
+  return assinaturaVipAtiva(assinatura) ? planoDaAssinatura(assinatura) : obterPlano('gratis')
 }
 
 export function beneficiosDaAssinatura(assinatura) {

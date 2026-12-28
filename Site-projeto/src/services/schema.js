@@ -63,7 +63,10 @@ export async function detectarCapacidades() {
   if (erroClientes) capacidades.tabelaClientes = false
 
   if (erroDividas || erroClientes) {
-    console.warn('[Fiado] Erro ao verificar schema no Supabase:', { erroDividas, erroClientes })
+    console.warn('[Fiado] Erro ao verificar schema no Supabase:', {
+      dividas: erroDividas?.code || null,
+      clientes: erroClientes?.code || null,
+    })
     capacidades.detalheErro = [detalheDeErro('dividas', erroDividas), detalheDeErro('clientes', erroClientes)]
       .filter(Boolean)
       .join(' · ')

@@ -43,7 +43,13 @@ function PlanoAtualBanner({ assinatura }) {
         {assinatura.status === 'trial' ? (
           <p>{diasRestantesTrial(assinatura)} dias restantes no teste</p>
         ) : null}
-        <p>{vencimento ? `Próxima cobrança em ${formatarData(vencimento)}` : 'Sem cobrança agendada'}</p>
+        <p>
+          {vencimento
+            ? assinatura.auto_renew
+              ? `Próxima cobrança em ${formatarData(vencimento)}`
+              : `Acesso até ${formatarData(vencimento)}`
+            : 'Sem cobrança agendada'}
+        </p>
         <p>{assinatura.auto_renew ? 'Renovação automática ligada' : 'Renovação automática desligada'}</p>
       </div>
     </section>

@@ -1,0 +1,107 @@
+# Checklist de lançamento — Fiado Inteligente
+
+Use este roteiro no dia do teste com as credenciais reais. O site de produção é [https://fiado-inteligente.vercel.app](https://fiado-inteligente.vercel.app). O projeto Supabase é `oiajrxaececmgwvzteoc`.
+
+Não cole tokens, senhas nem o `MP_WEBHOOK_SECRET` em chat, print ou commit.
+
+## 1. Dados da empresa
+
+Abra `Site-projeto/src/config/dadosEmpresa.js` e preencha razão social, CPF ou CNPJ, endereço, e-mail do encarregado/DPO e e-mail de atendimento e reembolso. Não invente esses dados. Enquanto os marcadores `[PREENCHER: ...]` existirem, as páginas legais ainda não estão prontas para o público.
+
+## 2. Banco no Supabase
+
+No SQL Editor, rode nesta ordem, se ainda não rodou:
+
+1. `supabase/migrations/0001_init.sql`
+2. `supabase/migrations/0002_complete_mvp.sql`
+3. `supabase/migrations/0003_lgpd_and_security.sql`
+4. `supabase/migrations/0004_lock_subscriptions.sql`
+5. `supabase/migrations/0005_launch_hardening.sql`
+
+O `0005` é novo e idempotente. Ele grava `trial_used_at`, impede fatura duplicada, reaplica a trava de escrita em `assinaturas` e `faturas` e passa os limites do Grátis (15 clientes e 30 dívidas em aberto) para o banco. Quem já passou do limite continua editando e quitando o que existe.
+
+## 3. Segredos das Edge Functions
+
+No PowerShell, na pasta `Site-projeto`, com a CLI do Supabase já logada:
+
+```powershell
+supabase secrets set MP_ACCESS_TOKEN="APP_USR-..." APP_URL="https://fiado-inteligente.vercel.app" MP_WEBHOOK_SECRET="cole-o-segredo-do-painel" --project-ref oiajrxaececmgwvzteoc
+```
+
+- `MP_ACCESS_TOKEN`: credencial de produção que começa com `APP_USR-`.
+- `APP_URL`: `https://fiado-inteligente.vercel.app`, sem barra no final.
+- `MP_WEBHOOK_SECRET`: **obrigatório**. Sem ele o webhook recusa os avisos e responde erro. Copie o segredo em **Suas integrações > a aplicação > Webhooks > Configurar notificações**.
+
+`SUPABASE_URL`, `SUPABASE_ANON_KEY` e `SUPABASE_SERVICE_ROLE_KEY` já entram no ambiente das funções.
+
+## 4. Publicar as funções
+
+Ainda no PowerShell, na pasta `Site-projeto`:
+
+```powershell
+supabase functions deploy mp-create-subscription --project-ref oiajrxaececmgwvzteoc
+supabase functions deploy mp-cancel-subscription --project-ref oiajrxaececmgwvzteoc
+supabase functions deploy mp-webhook --no-verify-jwt --project-ref oiajrxaececmgwvzteoc
+supabase functions deploy delete-account --project-ref oiajrxaececmgwvzteoc
+```
+
+O webhook precisa de `--no-verify-jwt`, porque o Mercado Pago não envia o JWT do usuário. A autenticidade do aviso é conferida pelo `x-signature`.
+
+## 5. Webhook em modo produção
+
+No painel do Mercado Pago, na aplicação de produção:
+
+1. Abra **Webhooks > Configurar notificações**.
+2. URL de produção: `https://oiajrxaececmgwvzteoc.supabase.co/functions/v1/mp-webhook`
+3. Marque **Planos e assinaturas** e **Pagamentos**.
+4. Salve e copie o segredo gerado para `MP_WEBHOOK_SECRET`.
+5. Assinaturas criadas com `POST /preapproval` não têm `notification_url` próprio. Os avisos chegam só nesse webhook do painel.
+
+Os tópicos esperados são:
+
+- `subscription_preapproval` → `GET /preapproval/{id}`
+- `subscription_authorized_payment` → `GET /authorized_payments/{id}`
+- `subscription_preapproval_plan` → ignorado, porque o sistema não cria plano no Mercado Pago
+- `payment` → `GET /v1/payments/{id}`
+
+## 6. Vercel
+
+No projeto da Vercel, confira:
+
+- `VITE_SUPABASE_URL=https://oiajrxaececmgwvzteoc.supabase.co`
+- `VITE_SUPABASE_ANON_KEY` com a chave anon ou publishable
+- Se o AdSense já estiver aprovado: `VITE_ADSENSE_CLIENT_ID` e `VITE_ADSENSE_SLOT_MAIN`
+
+Depois de mudar variável do Vite, gere um novo deploy. O `vercel.json` já devolve o `index.html` nas rotas da SPA e aplica os cabeçalhos de segurança.
+
+## 7. Auth do Supabase
+
+Em **Authentication > URL Configuration**:
+
+- Site URL: `https://fiado-inteligente.vercel.app`
+- Redirect URLs: `https://fiado-inteligente.vercel.app` e, se for testar no computador, `http://localhost:5173`
+
+Deixe login por e-mail e senha habilitado.
+
+## 8. Roteiro de teste
+
+1. Abra o site, crie uma conta e confirme o e-mail se o Supabase pedir.
+2. No Grátis, cadastre cliente e dívida. Confira o limite de 15 clientes e 30 dívidas em aberto.
+3. Em **Pagamentos**, escolha VIP mensal. O checkout deve abrir no Mercado Pago, sem pedir cartão no Fiado Inteligente.
+4. Conclua o checkout com a conta de teste ou com um pagamento real de valor baixo, conforme o combinado.
+5. Volte para `/pagamentos?mp=retorno`. O plano deve atualizar sozinho em alguns segundos, sem reiniciar os 30 dias a cada aviso.
+6. Abra de novo o checkout do mesmo plano. O sistema deve reaproveitar o checkout pendente ou recusar se a assinatura já estiver ativa.
+7. Cancele a renovação na própria página, com a confirmação. No teste, o VIP segue até o fim dos 30 dias.
+8. Tente assinar de novo depois de já ter usado o teste. O novo checkout não deve oferecer outros 30 dias grátis.
+9. No portal LGPD, exporte o JSON e só exclua uma conta de teste. A exclusão deve cancelar a assinatura no Mercado Pago antes de apagar a conta.
+10. No painel do Mercado Pago, confira se os webhooks de produção chegaram com HTTP 200.
+
+## 9. O que ainda depende de você
+
+- Preencher `src/config/dadosEmpresa.js`
+- Rodar o `0005`
+- Gravar os três segredos
+- Republicar as quatro funções
+- Configurar o webhook de produção e o Site URL
+- Conferir as variáveis da Vercel e fazer o deploy do frontend
+- Testar o fluxo com as credenciais `APP_USR-`

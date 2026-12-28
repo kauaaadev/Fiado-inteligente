@@ -9,7 +9,7 @@ import { normalizarTexto } from '../utils/format.js'
 import { montarLinkWhatsApp } from '../utils/whatsapp.js'
 import AvisoLimite from '../components/dividas/AvisoLimite.jsx'
 import AdSenseBanner from '../components/ads/AdSenseBanner.jsx'
-import { planoDaAssinatura, usoDoLimite } from '../utils/planos.js'
+import { planoEfetivo, usoDoLimite } from '../utils/planos.js'
 
 function ClientesPage({ fiado, billing, toast, preview }) {
   const [buscaCliente, setBuscaCliente] = useState('')
@@ -29,7 +29,7 @@ function ClientesPage({ fiado, billing, toast, preview }) {
     })
   }, [fiado.clientes, buscaCliente])
 
-  const plano = planoDaAssinatura(billing.assinatura)
+  const plano = planoEfetivo(billing.assinatura)
   const usoClientes = usoDoLimite(fiado.clientes.length, plano.limites.clientes)
   const nomeLoja = billing.beneficios.whatsappPersonalizado ? billing.assinatura.store_name : ''
 

@@ -13,7 +13,7 @@ import AdSenseBanner from '../components/ads/AdSenseBanner.jsx'
 import { calcularKpis, contarPorStatus, filtrarDividas, saldoAberto } from '../utils/dividas.js'
 import { formatarData, formatarMoeda, parseValorMonetario } from '../utils/format.js'
 import { montarLinkWhatsApp } from '../utils/whatsapp.js'
-import { planoDaAssinatura, usoDoLimite } from '../utils/planos.js'
+import { planoEfetivo, usoDoLimite } from '../utils/planos.js'
 import { baixarCsvDividas, dividaAtrasada, linhaDoTempo, resumoMensal } from '../utils/relatorio.js'
 
 function DividasPage({ fiado, billing, toast, preview }) {
@@ -32,7 +32,7 @@ function DividasPage({ fiado, billing, toast, preview }) {
     () => filtrarDividas(fiado.dividas, { busca, status, ordenacao }),
     [fiado.dividas, busca, status, ordenacao],
   )
-  const plano = planoDaAssinatura(billing.assinatura)
+  const plano = planoEfetivo(billing.assinatura)
   const beneficios = billing.beneficios
   const usoDividas = usoDoLimite(
     fiado.dividas.filter((divida) => saldoAberto(divida) > 0).length,

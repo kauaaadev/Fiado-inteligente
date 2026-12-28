@@ -205,9 +205,8 @@ export async function ativarTrialVip({ userId, planoId, ciclo, metodo, storeName
 }
 
 export async function cancelarRenovacao() {
-  throw new Error(
-    'A renovação é controlada pelo Mercado Pago. Cancele por lá ou fale com o atendimento. O status volta sozinho para o sistema.',
-  )
+  const dados = await chamarFuncao('mp-cancel-subscription', {})
+  return dados
 }
 
 export async function atualizarNomeLoja(userId, storeName) {
