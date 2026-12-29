@@ -18,6 +18,14 @@ export type AssinaturaAtual = {
   mp_status?: string | null
   checkout_url?: string | null
   auto_renew?: boolean | null
+  updated_at?: string | null
+}
+
+const PLANOS_PAGOS = new Set(['vip', 'loja_pro', 'profissional', 'empresarial'])
+
+export function planoPago(atual: AssinaturaAtual | null) {
+  const plano = String(atual?.plan || atual?.plano || '')
+  return PLANOS_PAGOS.has(plano)
 }
 
 export function tokenDeTeste(token: string) {
@@ -82,6 +90,7 @@ export function registroVoltaAoGratis(atual: AssinaturaAtual | null, agora = new
     payment_method_configured: false,
     payment_method_type: null,
     payment_method_label: null,
+    mp_preapproval_id: null,
     next_billing_date: null,
     renovacao_em: null,
     trial_started_at: atual?.trial_started_at || null,
@@ -92,7 +101,7 @@ export function registroVoltaAoGratis(atual: AssinaturaAtual | null, agora = new
 }
 
 export function assinaturaPagaAtiva(atual: AssinaturaAtual | null, agora = new Date()) {
-  if (!atual) return false
+  if (!atual || !planoPago(atual)) return false
   const status = String(atual.status || '')
   if (status === 'trial' && atual.trial_ends_at) {
     return new Date(atual.trial_ends_at).getTime() >= agora.getTime()
@@ -106,6 +115,18 @@ export function assinaturaPagaAtiva(atual: AssinaturaAtual | null, agora = new D
   return false
 }
 
+export function avisoDePreapprovalAntigo(
+  atual: AssinaturaAtual | null,
+  preapprovalId: string | null | undefined,
+) {
+  const recebido = String(preapprovalId || '')
+  if (!atual || !recebido) return false
+  const atualId = String(atual.mp_preapproval_id || '')
+  if (atualId) return atualId !== recebido
+  const plano = String(atual.plan || atual.plano || '')
+  return plano === 'gratis' || plano === ''
+}
+
 export function checkoutPendenteReutilizavel(
   atual: AssinaturaAtual | null,
   planoId: string,
@@ -113,6 +134,7 @@ export function checkoutPendenteReutilizavel(
 ) {
   if (!atual) return false
   if (assinaturaPagaAtiva(atual)) return false
+  if (pendenciaExpirada(atual)) return false
   if (String(atual.status || '') !== 'pendente') return false
   if (String(atual.mp_status || '') !== 'pending') return false
   if (!atual.checkout_url || !atual.mp_preapproval_id) return false
@@ -179,6 +201,7 @@ export function decidirEstadoAssinatura(opcoes: {
   statusMp: string
   pagamentoAprovado: boolean
   pagamentoRecusado: boolean
+  pagamentoEstornado?: boolean
   temTrialNoMp: boolean
   proximaCobranca?: string | null
   agora?: Date
@@ -189,6 +212,17 @@ export function decidirEstadoAssinatura(opcoes: {
   const trialFimExistente = atual?.trial_ends_at || null
   const trialAindaVale = dataFutura(trialFimExistente, agora)
   const periodoPagoVale = dataFutura(atual?.next_billing_date || atual?.renovacao_em, agora)
+
+  if (opcoes.pagamentoEstornado && !trialAindaVale) {
+    return {
+      status: 'cancelada',
+      autoRenew: false,
+      trialStartedAt: atual?.trial_started_at || null,
+      trialEndsAt: atual?.trial_ends_at || null,
+      trialUsedAt: atual?.trial_used_at || atual?.trial_started_at || null,
+      nextBillingDate: null,
+    }
+  }
 
   if (['cancelled', 'canceled', 'paused'].includes(statusMp)) {
     if (trialAindaVale) {

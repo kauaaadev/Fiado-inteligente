@@ -52,7 +52,7 @@ Deno.serve(async (req) => {
     const admin = createClient(supabaseUrl, serviceKey)
     const { data: atual, error: erroLeitura } = await admin
       .from('assinaturas')
-      .select('id, plan, plano, ciclo, status, trial_started_at, trial_ends_at, trial_used_at, next_billing_date, renovacao_em, mp_preapproval_id, mp_status, checkout_url, auto_renew')
+      .select('id, plan, plano, ciclo, status, trial_started_at, trial_ends_at, trial_used_at, next_billing_date, renovacao_em, mp_preapproval_id, mp_status, checkout_url, auto_renew, updated_at')
       .eq('user_id', user.id)
       .maybeSingle()
 

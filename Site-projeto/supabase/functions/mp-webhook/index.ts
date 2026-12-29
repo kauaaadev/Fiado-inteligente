@@ -1,6 +1,6 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.120.0'
 import { respostaCors, respostaOptions } from '../_shared/cors.ts'
-import { decidirEstadoAssinatura, planoDaAssinatura } from '../_shared/cobranca.ts'
+import { avisoDePreapprovalAntigo, decidirEstadoAssinatura, planoDaAssinatura } from '../_shared/cobranca.ts'
 import { buscarMercadoPago } from '../_shared/mercadoPago.ts'
 import { classificarTopico, dataIdDaQuery, validarAssinaturaWebhook } from '../_shared/webhook.ts'
 
@@ -98,6 +98,11 @@ Deno.serve(async (req) => {
       return respostaCors(req, { erro: 'Não foi possível ler a assinatura.' }, 500)
     }
 
+    const preapprovalId = texto(preapproval?.id || '')
+    if (avisoDePreapprovalAntigo(atual, preapprovalId)) {
+      return respostaCors(req, { ok: true, ignorado: true })
+    }
+
     const valor = Number(
       (preapproval?.auto_recurring as { transaction_amount?: number } | undefined)?.transaction_amount ||
         cobranca?.transaction_amount ||
@@ -114,7 +119,8 @@ Deno.serve(async (req) => {
       atual,
       statusMp,
       pagamentoAprovado: statusPagamento === 'approved',
-      pagamentoRecusado: ['rejected', 'cancelled', 'refunded', 'charged_back'].includes(statusPagamento),
+      pagamentoRecusado: ['rejected', 'cancelled'].includes(statusPagamento),
+      pagamentoEstornado: ['refunded', 'charged_back'].includes(statusPagamento),
       temTrialNoMp: Boolean((preapproval?.auto_recurring as { free_trial?: unknown } | undefined)?.free_trial),
       proximaCobranca: texto(preapproval?.next_payment_date) || null,
       agora,

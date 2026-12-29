@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
   assinaturaPagaAtiva,
+  avisoDePreapprovalAntigo,
   checkoutPendenteReutilizavel,
   decidirEstadoAssinatura,
   montarPayloadPreapproval,
@@ -146,6 +147,104 @@ test('voltar ao grátis só vale para checkout pendente e não consome o teste',
   assert.equal(registro.status, 'ativa')
   assert.equal(registro.trial_used_at, null)
   assert.equal(registro.checkout_url, null)
+  assert.equal(registro.mp_preapproval_id, null)
+  assert.equal(assinaturaPagaAtiva(registro), false)
+})
+
+test('plano grátis ativo e pendência expirada não bloqueiam um checkout novo', () => {
+  const agora = new Date('2026-12-29T12:00:00.000Z')
+  assert.equal(assinaturaPagaAtiva({ plan: 'gratis', status: 'ativa' }, agora), false)
+  assert.equal(assinaturaPagaAtiva({ plano: 'profissional', status: 'ativa' }, agora), true)
+  assert.equal(assinaturaPagaAtiva({ plan: 'empresarial', status: 'ativa' }, agora), true)
+
+  const expirada = {
+    status: 'pendente',
+    plan: 'vip',
+    ciclo: 'mensal',
+    mp_status: 'pending',
+    mp_preapproval_id: 'pre-antigo',
+    checkout_url: 'https://www.mercadopago.com.br/checkout',
+    updated_at: '2026-12-28T11:00:00.000Z',
+  }
+  assert.equal(pendenciaExpirada(expirada, agora), true)
+  assert.equal(assinaturaPagaAtiva(expirada, agora), false)
+  assert.equal(checkoutPendenteReutilizavel(expirada, 'vip', 'mensal'), false)
+})
+
+test('webhook ignora aviso de preapproval que não é mais o atual', () => {
+  const gratis = registroVoltaAoGratis({
+    status: 'pendente',
+    plan: 'vip',
+    mp_preapproval_id: 'pre-antigo',
+  })
+  assert.equal(avisoDePreapprovalAntigo(gratis, 'pre-antigo'), true)
+  assert.equal(
+    avisoDePreapprovalAntigo({ plan: 'vip', status: 'pendente', mp_preapproval_id: 'pre-novo' }, 'pre-antigo'),
+    true,
+  )
+  assert.equal(
+    avisoDePreapprovalAntigo({ plan: 'vip', status: 'pendente', mp_preapproval_id: 'pre-novo' }, 'pre-novo'),
+    false,
+  )
+})
+
+test('cancelar renovação sem reembolso mantém o acesso até o fim do período pago', () => {
+  const estado = decidirEstadoAssinatura({
+    atual: {
+      plan: 'vip',
+      status: 'ativa',
+      next_billing_date: '2027-01-28T12:00:00.000Z',
+      trial_used_at: '2026-11-01T12:00:00.000Z',
+    },
+    statusMp: 'cancelled',
+    pagamentoAprovado: false,
+    pagamentoRecusado: false,
+    pagamentoEstornado: false,
+    temTrialNoMp: false,
+    agora: new Date('2026-12-29T12:00:00.000Z'),
+  })
+
+  assert.equal(estado.status, 'ativa')
+  assert.equal(estado.autoRenew, false)
+  assert.equal(estado.nextBillingDate, '2027-01-28T12:00:00.000Z')
+})
+
+test('reembolso ou chargeback com assinatura cancelada revoga o acesso pago', () => {
+  const agora = new Date('2026-12-29T12:00:00.000Z')
+  const atual = {
+    plan: 'vip',
+    status: 'ativa',
+    next_billing_date: '2027-01-28T12:00:00.000Z',
+    trial_started_at: '2026-11-01T12:00:00.000Z',
+    trial_ends_at: '2026-12-01T12:00:00.000Z',
+    trial_used_at: '2026-11-01T12:00:00.000Z',
+  }
+
+  for (const pagamentoEstornado of [true]) {
+    const estado = decidirEstadoAssinatura({
+      atual,
+      statusMp: 'cancelled',
+      pagamentoAprovado: false,
+      pagamentoRecusado: false,
+      pagamentoEstornado,
+      temTrialNoMp: false,
+      agora,
+    })
+    assert.equal(estado.status, 'cancelada')
+    assert.equal(estado.autoRenew, false)
+    assert.equal(estado.nextBillingDate, null)
+  }
+
+  const recusa = decidirEstadoAssinatura({
+    atual,
+    statusMp: 'authorized',
+    pagamentoAprovado: false,
+    pagamentoRecusado: true,
+    pagamentoEstornado: false,
+    temTrialNoMp: false,
+    agora,
+  })
+  assert.equal(recusa.status, 'atrasada')
 })
 
 test('pendência com mais de 24 horas é tratada como expirada', () => {
