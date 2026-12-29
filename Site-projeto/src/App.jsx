@@ -103,6 +103,7 @@ function App() {
               billing={billing}
               toast={toast}
               onSair={sair}
+              onSalvarNome={preview ? null : auth.atualizarNome}
             />
           }
         />
@@ -144,12 +145,12 @@ function App() {
             setAuthCarregando(false)
           }
         }}
-        onCadastrar={async (email, senha) => {
+        onCadastrar={async (email, senha, nome, sobrenome) => {
           setAuthCarregando(true)
           setAuthErro('')
           setAuthAviso('')
           try {
-            const data = await auth.cadastrar(email, senha)
+            const data = await auth.cadastrar(email, senha, nome, sobrenome)
             const novoUsuario = data?.user || data?.session?.user
             if (novoUsuario?.id) {
               try {
@@ -174,7 +175,18 @@ function App() {
   } else {
     conteudo = (
       <Routes>
-        <Route element={<AppShell user={user} preview={preview} fiado={fiado} billing={billing} onSair={sair} />}>
+        <Route
+          element={
+            <AppShell
+              user={user}
+              preview={preview}
+              fiado={fiado}
+              billing={billing}
+              onSair={sair}
+              onSalvarNome={preview ? null : auth.atualizarNome}
+            />
+          }
+        >
           <Route path="/" element={<DividasPage fiado={fiado} billing={billing} toast={toast} preview={preview} />} />
           <Route path="/clientes" element={<ClientesPage fiado={fiado} billing={billing} toast={toast} preview={preview} />} />
           <Route

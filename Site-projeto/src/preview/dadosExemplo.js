@@ -17,6 +17,10 @@ function dataDiasAtras(dias) {
 export const usuarioExemplo = {
   id: 'preview-user',
   email: 'maria.loja@exemplo.com',
+  user_metadata: {
+    nome: 'Maria',
+    sobrenome: 'Souza',
+  },
 }
 
 export const clientesExemplo = [

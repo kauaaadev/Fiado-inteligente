@@ -8,11 +8,14 @@ import {
   registrarPedidoExclusao,
 } from '../services/lgpdService.js'
 
-function LgpdPage({ user, preview, previewDados, billing, toast, onSair }) {
+function LgpdPage({ user, preview, previewDados, billing, toast, onSair, onSalvarNome }) {
   const [exportando, setExportando] = useState(false)
   const [modalAberto, setModalAberto] = useState(false)
   const [confirmacao, setConfirmacao] = useState('')
   const [apagando, setApagando] = useState(false)
+  const [nomeConta, setNomeConta] = useState(user?.user_metadata?.nome || '')
+  const [sobrenomeConta, setSobrenomeConta] = useState(user?.user_metadata?.sobrenome || '')
+  const [salvandoNome, setSalvandoNome] = useState(false)
 
   async function exportar() {
     if (!user) return
@@ -76,6 +79,45 @@ function LgpdPage({ user, preview, previewDados, billing, toast, onSair }) {
         <section className="gestao-assinatura">
           <h2>Controles da sua conta</h2>
           <p>Essas ações valem só para os dados do usuário logado.</p>
+          {onSalvarNome ? (
+            <form
+              className="nome-conta-form"
+              onSubmit={async (event) => {
+                event.preventDefault()
+                setSalvandoNome(true)
+                try {
+                  await onSalvarNome(nomeConta, sobrenomeConta)
+                  toast.mostrar('Nome atualizado.', 'sucesso')
+                } catch (error) {
+                  toast.mostrar(error.message || 'Não foi possível salvar o nome.', 'erro')
+                } finally {
+                  setSalvandoNome(false)
+                }
+              }}
+            >
+              <label className="campo">
+                <span className="campo-label">Nome</span>
+                <input
+                  value={nomeConta}
+                  maxLength={80}
+                  autoComplete="given-name"
+                  onChange={(event) => setNomeConta(event.target.value)}
+                />
+              </label>
+              <label className="campo">
+                <span className="campo-label">Sobrenome</span>
+                <input
+                  value={sobrenomeConta}
+                  maxLength={80}
+                  autoComplete="family-name"
+                  onChange={(event) => setSobrenomeConta(event.target.value)}
+                />
+              </label>
+              <button type="submit" className="botao botao-secundario" disabled={salvandoNome}>
+                {salvandoNome ? 'Salvando...' : 'Salvar nome'}
+              </button>
+            </form>
+          ) : null}
           <div className="acoes-modal">
             <button type="button" className="botao botao-primario" onClick={exportar} disabled={exportando}>
               {exportando ? 'Exportando...' : 'Exportar meus dados (JSON)'}

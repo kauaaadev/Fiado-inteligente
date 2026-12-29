@@ -51,12 +51,35 @@
   gap: 12px;
 }
 
-.topo-email {
-  color: var(--muted);
-  max-width: 240px;
+.topo-conta {
+  display: grid;
+  justify-items: end;
+  gap: 2px;
+  min-width: 0;
+}
+
+.topo-saudacao {
+  margin: 0;
+  max-width: 280px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.saudacao-curta {
+  display: none;
+}
+
+.topo-editar-nome {
+  font-size: 0.78rem;
+}
+
+.nome-conta-form {
+  display: grid;
+  gap: 10px;
+  margin: 12px 0;
 }
 
 .conteudo {
@@ -1360,8 +1383,20 @@
     display: none;
   }
 
-  .topo-email {
-    max-width: none;
+  .topo-conta {
+    justify-items: start;
+  }
+
+  .topo-saudacao {
+    max-width: 100%;
+  }
+
+  .saudacao-completa {
+    display: none;
+  }
+
+  .saudacao-curta {
+    display: inline;
   }
 }
 

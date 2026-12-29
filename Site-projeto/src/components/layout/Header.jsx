@@ -1,6 +1,17 @@
+import { useEffect, useState } from 'react'
 import ThemeToggle from '../ui/ThemeToggle.jsx'
+import { montarSaudacao } from '../../utils/saudacao.js'
 
-function Header({ email, onSair, preview = false }) {
+function Header({ user, onSair, onEditarNome, preview = false }) {
+  const [agora, setAgora] = useState(() => new Date())
+  const saudacao = montarSaudacao(user, agora)
+  const saudacaoCurta = montarSaudacao(user, agora, { curto: true })
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setAgora(new Date()), 60_000)
+    return () => window.clearInterval(timer)
+  }, [])
+
   return (
     <header className="topo">
       <div className="marca">
@@ -11,7 +22,17 @@ function Header({ email, onSair, preview = false }) {
         </div>
       </div>
       <div className="topo-acoes">
-        <span className="topo-email" title={email}>{email}</span>
+        <div className="topo-conta">
+          <p className="topo-saudacao" title={saudacao}>
+            <span className="saudacao-completa">{saudacao}</span>
+            <span className="saudacao-curta">{saudacaoCurta}</span>
+          </p>
+          {onEditarNome ? (
+            <button type="button" className="botao-link topo-editar-nome" onClick={onEditarNome}>
+              Editar nome
+            </button>
+          ) : null}
+        </div>
         <ThemeToggle />
         <button type="button" className="botao botao-secundario" onClick={onSair}>
           Sair

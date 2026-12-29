@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { supabase, supabaseConfigurado } from '../services/supabase.js'
+import { limparNome, validarNome, validarSobrenome } from '../utils/saudacao.js'
 
 export function useAuth() {
   const [user, setUser] = useState(null)
@@ -38,12 +39,19 @@ export function useAuth() {
     if (error) throw error
   }
 
-  async function cadastrar(email, senha) {
+  async function cadastrar(email, senha, nomeInformado, sobrenomeInformado) {
+    const erroNome = validarNome(nomeInformado)
+    if (erroNome) throw new Error(erroNome)
+    const erroSobrenome = validarSobrenome(sobrenomeInformado)
+    if (erroSobrenome) throw new Error(erroSobrenome)
+
     const { data, error } = await supabase.auth.signUp({
       email: email.trim(),
       password: senha,
       options: {
         data: {
+          nome: limparNome(nomeInformado),
+          sobrenome: limparNome(sobrenomeInformado),
           lgpd_consent_version: '2026-12-27',
           lgpd_consent_at: new Date().toISOString(),
         },
@@ -53,11 +61,28 @@ export function useAuth() {
     return data
   }
 
+  async function atualizarNome(nomeInformado, sobrenomeInformado) {
+    const erroNome = validarNome(nomeInformado)
+    if (erroNome) throw new Error(erroNome)
+    const erroSobrenome = validarSobrenome(sobrenomeInformado)
+    if (erroSobrenome) throw new Error(erroSobrenome)
+
+    const { data, error } = await supabase.auth.updateUser({
+      data: {
+        nome: limparNome(nomeInformado),
+        sobrenome: limparNome(sobrenomeInformado),
+      },
+    })
+    if (error) throw error
+    if (data?.user) setUser(data.user)
+    return data?.user || null
+  }
+
   async function sair() {
     if (!supabase) return
     await supabase.auth.signOut()
     setUser(null)
   }
 
-  return { user, carregando, entrar, cadastrar, sair }
+  return { user, carregando, entrar, cadastrar, atualizarNome, sair }
 }

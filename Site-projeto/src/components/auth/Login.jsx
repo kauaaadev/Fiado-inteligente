@@ -4,9 +4,12 @@ import Campo from '../ui/Campo.jsx'
 import ThemeToggle from '../ui/ThemeToggle.jsx'
 import LegalFooter from '../layout/LegalFooter.jsx'
 import { temErros, validarEmail, validarSenha } from '../../utils/validacao.js'
+import { validarNome, validarSobrenome } from '../../utils/saudacao.js'
 import { comPreview } from '../../utils/rotas.js'
 
 function Login({ onEntrar, onCadastrar, carregando, erro, aviso, preview = false }) {
+  const [nome, setNome] = useState('')
+  const [sobrenome, setSobrenome] = useState('')
   const [email, setEmail] = useState('')
   const [senha, setSenha] = useState('')
   const [modo, setModo] = useState('entrar')
@@ -19,14 +22,18 @@ function Login({ onEntrar, onCadastrar, carregando, erro, aviso, preview = false
       email: validarEmail(email),
       senha: validarSenha(senha),
     }
-    if (modo === 'cadastrar' && !aceitouTermos) {
-      proximos.termos = 'Para criar a conta, aceite os Termos de Uso e a Política de Privacidade.'
+    if (modo === 'cadastrar') {
+      proximos.nome = validarNome(nome)
+      proximos.sobrenome = validarSobrenome(sobrenome)
+      if (!aceitouTermos) {
+        proximos.termos = 'Para criar a conta, aceite os Termos de Uso e a Política de Privacidade.'
+      }
     }
     setErros(proximos)
     if (temErros(proximos)) return
 
     if (modo === 'entrar') await onEntrar(email, senha)
-    else await onCadastrar(email, senha)
+    else await onCadastrar(email, senha, nome, sobrenome)
   }
 
   return (
@@ -63,6 +70,32 @@ function Login({ onEntrar, onCadastrar, carregando, erro, aviso, preview = false
         </p>
 
         <form onSubmit={enviar} noValidate>
+          {modo === 'cadastrar' ? (
+            <>
+              <Campo id="nome" label="Nome" erro={erros.nome}>
+                <input
+                  id="nome"
+                  type="text"
+                  autoComplete="given-name"
+                  placeholder="Seu nome"
+                  maxLength={80}
+                  value={nome}
+                  onChange={(event) => setNome(event.target.value)}
+                />
+              </Campo>
+              <Campo id="sobrenome" label="Sobrenome" erro={erros.sobrenome}>
+                <input
+                  id="sobrenome"
+                  type="text"
+                  autoComplete="family-name"
+                  placeholder="Seu sobrenome"
+                  maxLength={80}
+                  value={sobrenome}
+                  onChange={(event) => setSobrenome(event.target.value)}
+                />
+              </Campo>
+            </>
+          ) : null}
           <Campo id="email" label="E-mail" erro={erros.email}>
             <input
               id="email"
