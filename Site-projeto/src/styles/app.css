@@ -131,6 +131,7 @@
   border: 0;
   background: transparent;
   color: var(--muted);
+  min-height: 44px;
   padding: 10px 14px;
   border-radius: 12px;
   display: flex;
@@ -225,11 +226,13 @@
 .campo textarea,
 .login-cartao input {
   width: 100%;
+  min-height: 44px;
   border: 1px solid var(--line);
   background: var(--input-bg);
   border-radius: 12px;
   padding: 12px 14px;
   color: var(--ink);
+  font-size: 16px;
 }
 
 .busca input:focus-visible,
@@ -265,6 +268,7 @@
   border: 1px solid var(--line);
   background: var(--surface);
   border-radius: 999px;
+  min-height: 44px;
   padding: 8px 12px;
   display: flex;
   gap: 8px;
@@ -382,6 +386,7 @@
 .botao {
   border: 0;
   border-radius: 12px;
+  min-height: 44px;
   padding: 10px 14px;
   font-weight: 700;
 }
@@ -441,6 +446,9 @@
 }
 
 .botao-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   margin-top: 16px;
   color: var(--primary-dark);
   font-weight: 700;
@@ -488,7 +496,11 @@
   background: var(--overlay);
   display: grid;
   place-items: center;
-  padding: 16px;
+  padding:
+    max(16px, var(--safe-top))
+    max(16px, var(--safe-right))
+    max(16px, var(--safe-bottom))
+    max(16px, var(--safe-left));
   z-index: 30;
 }
 
@@ -498,8 +510,9 @@
   color: var(--ink);
   border-radius: 22px;
   padding: 20px;
-  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - var(--safe-top) - var(--safe-bottom) - 32px);
   overflow: auto;
+  overscroll-behavior: contain;
 }
 
 .modal-sm {
@@ -523,8 +536,8 @@
 }
 
 .botao-icone {
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   border-radius: 10px;
   background: var(--btn-secondary);
   color: var(--ink);
@@ -573,7 +586,8 @@
 }
 
 .login-pagina {
-  min-height: 100vh;
+  min-height: calc(100svh - var(--safe-top) - var(--safe-bottom));
+  min-height: calc(100dvh - var(--safe-top) - var(--safe-bottom));
   display: grid;
   grid-template-columns: 1.1fr 0.9fr;
 }
@@ -625,7 +639,8 @@
 }
 
 .tela-carregando {
-  min-height: 100vh;
+  min-height: calc(100svh - var(--safe-top) - var(--safe-bottom));
+  min-height: calc(100dvh - var(--safe-top) - var(--safe-bottom));
   display: grid;
   place-items: center;
   gap: 12px;
@@ -668,8 +683,8 @@
 
 .toast-stack {
   position: fixed;
-  right: 16px;
-  bottom: 16px;
+  right: max(16px, var(--safe-right));
+  bottom: max(16px, var(--safe-bottom));
   display: grid;
   gap: 8px;
   z-index: 40;
@@ -693,6 +708,8 @@
 }
 
 .toast-fechar {
+  min-width: 44px;
+  min-height: 44px;
   color: white;
   font-size: 1.1rem;
 }
@@ -783,6 +800,7 @@
 .ciclo-toggle button {
   border: 0;
   background: transparent;
+  min-height: 44px;
   padding: 10px 12px;
   border-radius: 10px;
   font-weight: 700;
@@ -893,11 +911,15 @@
 
 .tabela-wrap {
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  max-width: 100%;
   box-shadow: none;
 }
 
 .tabela-faturas {
   width: 100%;
+  min-width: 640px;
   border-collapse: collapse;
 }
 
@@ -921,6 +943,9 @@
 
 .faq-lista summary {
   cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
   font-weight: 700;
 }
 
@@ -1042,7 +1067,8 @@
 .trial-confirma {
   display: flex;
   gap: 8px;
-  align-items: flex-start;
+  align-items: center;
+  min-height: 44px;
   margin-top: 8px;
 }
 
@@ -1076,6 +1102,13 @@
   color: var(--primary-dark);
   font-weight: 700;
   text-decoration: none;
+}
+
+.rodape-legal a,
+.rodape-legal .botao-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
 }
 
 .rodape-legal .botao-link {
@@ -1129,23 +1162,27 @@
 .consentimento-lgpd {
   display: flex;
   gap: 8px;
-  align-items: flex-start;
+  align-items: center;
+  min-height: 44px;
   margin: 8px 0 12px;
   color: var(--ink);
 }
 
 .consentimento-lgpd input,
 .trial-confirma input {
-  width: auto;
-  margin-top: 3px;
+  width: 22px;
+  height: 22px;
+  min-height: 22px;
+  margin-top: 0;
   flex: 0 0 auto;
+  font-size: 16px;
 }
 
 .aviso-cookies {
   position: fixed;
-  left: 16px;
-  right: 16px;
-  bottom: 16px;
+  left: max(16px, var(--safe-left));
+  right: max(16px, var(--safe-right));
+  bottom: max(16px, var(--safe-bottom));
   z-index: 35;
   display: flex;
   gap: 16px;
@@ -1180,13 +1217,16 @@
 .aviso-cookies-preferencias label {
   display: flex;
   gap: 8px;
-  align-items: flex-start;
+  align-items: center;
+  min-height: 44px;
   color: var(--ink);
 }
 
 .aviso-cookies-preferencias input {
-  width: auto;
-  margin-top: 3px;
+  width: 22px;
+  height: 22px;
+  min-height: 22px;
+  margin-top: 0;
   flex: 0 0 auto;
 }
 
@@ -1243,47 +1283,12 @@
   color: var(--muted);
 }
 
-@media (max-width: 860px) {
-  .aviso-cookies,
-  .vip-popup {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .aviso-cookies {
-    left: 10px;
-    right: 10px;
-    bottom: 10px;
-    padding: 12px;
-    gap: 10px;
-  }
-
-  .aviso-cookies p {
-    font-size: 0.9rem;
-    line-height: 1.45;
-  }
-
-  .aviso-cookies-acoes,
-  .vip-popup-acoes {
-    justify-content: stretch;
-  }
-
-  .aviso-cookies-acoes {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .aviso-cookies-acoes .botao-fantasma,
-  .aviso-cookies-acoes .botao-primario:only-child {
-    grid-column: 1 / -1;
-  }
-}
-
 .tema-toggle {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
+  min-height: 44px;
   white-space: nowrap;
 }
 
@@ -1328,12 +1333,38 @@
   color: #ffffff;
 }
 
-@media (max-width: 860px) {
+/* Breakpoints
+   320px: celular bem pequeno
+   375px: celular pequeno
+   600px: iPhones e Androids atuais, inclusive 360, 390, 412, 430 e 440
+   601–700px: dobrável aberto
+   768px: tablet em pé
+   1024px: tablet deitado
+   1025–1440px: notebook
+   acima de 1440px: tela grande, com largura limitada */
+
+/* Notebook: conteúdo um pouco mais largo, ainda centralizado. */
+@media (min-width: 1025px) and (max-width: 1440px) {
+  .app-shell {
+    width: min(1180px, calc(100% - 40px));
+  }
+}
+
+/* Telas grandes: limita a largura para o texto não esticar demais. */
+@media (min-width: 1441px) {
+  .app-shell {
+    width: min(1280px, calc(100% - 64px));
+  }
+
+  .login-pagina {
+    max-width: 1440px;
+    margin: 0 auto;
+  }
+}
+
+/* Tablet em pé e deitado: planos em uma coluna e tabelas com rolagem interna. */
+@media (max-width: 1024px) {
   .login-pagina,
-  .kpis,
-  .filtros-linha,
-  .form-duplo,
-  .divida-valores,
   .planos-grid {
     grid-template-columns: 1fr;
   }
@@ -1346,13 +1377,33 @@
     text-align: left;
   }
 
-  .login-painel {
-    padding: 28px 22px 18px;
+  .kpis {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
+  .login-painel {
+    padding: 32px 24px 20px;
+  }
+
+  .tabela-wrap {
+    max-width: 100%;
+  }
+}
+
+/* Tablet deitado: os três planos cabem lado a lado. */
+@media (min-width: 901px) and (max-width: 1024px) {
+  .planos-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Tablet em pé: cabeçalho empilhado, indicadores ainda em três colunas. */
+@media (max-width: 820px) {
   .secao-topo,
   .topo,
-  .topo-acoes {
+  .topo-acoes,
+  .aviso-cookies,
+  .vip-popup {
     flex-direction: column;
     align-items: stretch;
   }
@@ -1366,21 +1417,6 @@
     flex: 1 1 30%;
     justify-content: center;
     min-width: 0;
-    padding: 8px 6px;
-    font-size: 0.86rem;
-  }
-
-  .faturas-secao .tabela-wrap:not(.tabela-comparativo) {
-    display: none;
-  }
-
-  .faturas-cards,
-  .comparativo-cards {
-    display: grid;
-  }
-
-  .tabela-comparativo {
-    display: none;
   }
 
   .topo-conta {
@@ -1398,19 +1434,225 @@
   .saudacao-curta {
     display: inline;
   }
+
+  .filtros-linha,
+  .form-duplo,
+  .divida-valores {
+    grid-template-columns: 1fr;
+  }
 }
 
-@media (max-width: 560px) {
+/* Dobrável aberto: dois indicadores por linha e tabelas com rolagem. */
+@media (min-width: 601px) and (max-width: 700px) {
+  .kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .kpi:last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Celular, inclusive iPhone 390–440 e Android 360–412. */
+@media (max-width: 600px) {
   .app-shell {
     width: min(100% - 20px, 1120px);
+    padding-top: 12px;
+    padding-bottom: 32px;
+  }
+
+  .kpis {
+    grid-template-columns: 1fr;
+  }
+
+  .kpi:last-child {
+    grid-column: auto;
+  }
+
+  .login-painel {
+    padding: 24px 18px 16px;
+  }
+
+  .faturas-secao .tabela-wrap:not(.tabela-comparativo),
+  .tabela-comparativo {
+    display: none;
+  }
+
+  .faturas-cards,
+  .comparativo-cards {
+    display: grid;
+  }
+
+  .aviso-cookies {
+    left: max(10px, var(--safe-left));
+    right: max(10px, var(--safe-right));
+    bottom: max(10px, var(--safe-bottom));
+    padding: 12px;
+    gap: 10px;
+  }
+
+  .aviso-cookies p {
+    font-size: 0.9rem;
+    line-height: 1.45;
+  }
+
+  .aviso-cookies-acoes,
+  .vip-popup-acoes {
+    justify-content: stretch;
+  }
+
+  .aviso-cookies-acoes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .aviso-cookies-acoes .botao-fantasma,
+  .aviso-cookies-acoes .botao-primario:only-child {
+    grid-column: 1 / -1;
+  }
+
+  .divida-acoes .botao,
+  .acoes-modal .botao,
+  .vip-popup-acoes .botao {
+    flex: 1 1 140px;
+  }
+
+  .toast-stack {
+    left: max(12px, var(--safe-left));
+    right: max(12px, var(--safe-right));
+  }
+
+  .toast {
+    min-width: 0;
+    max-width: none;
+  }
+
+  .modal-fundo {
+    padding:
+      max(10px, var(--safe-top))
+      max(10px, var(--safe-right))
+      max(10px, var(--safe-bottom))
+      max(10px, var(--safe-left));
+  }
+
+  .modal-caixa {
+    width: 100%;
+    max-height: calc(100dvh - var(--safe-top) - var(--safe-bottom) - 20px);
+    padding: 16px;
+  }
+
+  .documento-legal {
+    padding: 16px;
+  }
+}
+
+/* Celular pequeno, até 375px. */
+@media (max-width: 375px) {
+  .app-shell {
+    width: min(100% - 16px, 1120px);
+  }
+
+  .topo,
+  .kpi,
+  .divida-card,
+  .cliente-card,
+  .login-cartao {
+    padding: 12px;
   }
 
   .aba span {
     display: none;
   }
 
-  .divida-acoes .botao,
-  .acoes-modal .botao {
-    flex: 1 1 140px;
+  .secao-topo h1 {
+    font-size: 1.35rem;
+  }
+
+  .login-painel h1 {
+    font-size: 1.7rem;
+  }
+}
+
+/* Celular bem pequeno, 320px. */
+@media (max-width: 320px) {
+  .app-shell {
+    width: min(100% - 12px, 1120px);
+  }
+
+  .aba {
+    padding: 8px 4px;
+    font-size: 0.82rem;
+  }
+
+  .marca small,
+  .marca-clara small {
+    display: none;
+  }
+
+  .aviso-cookies-acoes {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Celular deitado: aproveita a largura e respeita o notch nas laterais. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .login-pagina {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    min-height: calc(100dvh - var(--safe-top) - var(--safe-bottom));
+  }
+
+  .login-painel {
+    padding: 16px 18px;
+  }
+
+  .login-painel h1 {
+    font-size: 1.45rem;
+    margin: 10px 0 6px;
+  }
+
+  .login-lista {
+    display: none;
+  }
+
+  .login-cartao {
+    margin: 12px auto;
+    padding: 16px;
+  }
+
+  .topo,
+  .topo-acoes,
+  .secao-topo {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .abas {
+    width: fit-content;
+  }
+
+  .saudacao-completa {
+    display: inline;
+  }
+
+  .saudacao-curta {
+    display: none;
+  }
+
+  .kpis {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .app-shell {
+    padding-top: 8px;
+    padding-bottom: 16px;
+  }
+
+  .modal-caixa {
+    max-height: calc(100dvh - var(--safe-top) - var(--safe-bottom) - 16px);
+  }
+
+  .aviso-cookies {
+    max-height: calc(100dvh - var(--safe-top) - var(--safe-bottom) - 16px);
+    overflow: auto;
   }
 }

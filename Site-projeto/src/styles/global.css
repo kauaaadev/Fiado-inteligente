@@ -39,6 +39,10 @@
   --focus-ring: #0b5139;
   --atraso-line: #f0b4ae;
   --destaque-line: #b7d8c8;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
   color-scheme: light;
 }
 
@@ -91,11 +95,21 @@ html,
 body,
 #root {
   min-height: 100%;
+  min-height: 100svh;
+  min-height: 100dvh;
+  max-width: 100%;
+}
+
+html,
+body {
+  overflow-x: clip;
 }
 
 body {
   margin: 0;
+  padding: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
   font-family: var(--sans);
+  font-size: 16px;
   color: var(--ink);
   background:
     radial-gradient(circle at top left, rgba(15, 107, 76, 0.12), transparent 32%),
@@ -113,7 +127,7 @@ body.modal-aberto {
 }
 
 body.cookies-abertos {
-  padding-bottom: 320px;
+  padding-bottom: calc(320px + var(--safe-bottom));
 }
 
 button,
@@ -121,6 +135,12 @@ input,
 select,
 textarea {
   font: inherit;
+}
+
+input,
+select,
+textarea {
+  font-size: 16px;
 }
 
 button {
@@ -150,8 +170,8 @@ code {
 
 .pular-conteudo {
   position: absolute;
-  left: 12px;
-  top: 12px;
+  left: calc(12px + var(--safe-left));
+  top: calc(12px + var(--safe-top));
   z-index: 80;
   transform: translateY(-160%);
   background: var(--surface);
