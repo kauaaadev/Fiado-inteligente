@@ -13,6 +13,7 @@ import {
 import {
   atualizarCliente,
   criarCliente,
+  excluirCliente,
   garantirCliente,
   listarClientes,
   montarClientesDerivados,
@@ -208,6 +209,24 @@ export function useFiado(user, previewDados) {
     await recarregar()
   }
 
+  async function removerCliente(cliente) {
+    if (previewDados) {
+      const ids = new Set((cliente.dividas || []).map((divida) => divida.id))
+      setDividas((atuais) => atuais.filter((divida) => !ids.has(divida.id)))
+      setClientesSalvos((atuais) =>
+        atuais.filter(
+          (item) =>
+            String(item.id) !== String(cliente.id) &&
+            String(item.nome || '').trim().toLowerCase() !== String(cliente.nome || '').trim().toLowerCase(),
+        ),
+      )
+      return
+    }
+
+    await excluirCliente(cliente, user.id)
+    await recarregar()
+  }
+
   async function removerDivida(divida) {
     if (previewDados) {
       setDividas((atuais) => atuais.filter((item) => item.id !== divida.id))
@@ -312,6 +331,7 @@ export function useFiado(user, previewDados) {
     marcarComoPaga,
     reabrir,
     removerDivida,
+    removerCliente,
     salvarCliente,
     salvarTelefoneRapido,
   }

@@ -46,6 +46,51 @@ export function trialJaUsado(atual: AssinaturaAtual | null) {
   return Boolean(atual?.trial_used_at || atual?.trial_started_at)
 }
 
+export const HORAS_PENDENCIA = 24
+
+export function pendenciaExpirada(
+  atual: { status?: string | null; updated_at?: string | null } | null,
+  agora = new Date(),
+) {
+  if (!atual || String(atual.status || '') !== 'pendente') return false
+  if (!atual.updated_at) return false
+  const inicio = new Date(atual.updated_at).getTime()
+  if (!Number.isFinite(inicio)) return false
+  return agora.getTime() - inicio > HORAS_PENDENCIA * 60 * 60 * 1000
+}
+
+export function podeVoltarAoGratis(atual: AssinaturaAtual | null) {
+  if (!atual) return false
+  const status = String(atual.status || '')
+  if (status === 'trial' || status === 'ativa') {
+    const plano = String(atual.plan || atual.plano || '')
+    if (plano === 'vip' || plano === 'loja_pro') return false
+  }
+  return status === 'pendente' || status === 'cancelada' || pendenciaExpirada(atual)
+}
+
+export function registroVoltaAoGratis(atual: AssinaturaAtual | null, agora = new Date()) {
+  return {
+    plano: 'gratis',
+    plan: 'gratis',
+    ciclo: 'mensal',
+    status: 'ativa',
+    gateway: null,
+    mp_status: atual?.mp_preapproval_id ? 'cancelled' : null,
+    checkout_url: null,
+    auto_renew: false,
+    payment_method_configured: false,
+    payment_method_type: null,
+    payment_method_label: null,
+    next_billing_date: null,
+    renovacao_em: null,
+    trial_started_at: atual?.trial_started_at || null,
+    trial_ends_at: atual?.trial_ends_at || null,
+    trial_used_at: atual?.trial_used_at || null,
+    updated_at: agora.toISOString(),
+  }
+}
+
 export function assinaturaPagaAtiva(atual: AssinaturaAtual | null, agora = new Date()) {
   if (!atual) return false
   const status = String(atual.status || '')

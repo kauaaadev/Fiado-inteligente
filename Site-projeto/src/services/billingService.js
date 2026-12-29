@@ -209,6 +209,11 @@ export async function cancelarRenovacao() {
   return dados
 }
 
+export async function voltarAoGratis() {
+  const dados = await chamarFuncao('mp-cancel-subscription', { acao: 'voltar_gratis' })
+  return dados
+}
+
 export async function atualizarNomeLoja(userId, storeName) {
   const nome = String(storeName || '').trim()
   localStorage.setItem(chaveNomeLoja(userId), nome)

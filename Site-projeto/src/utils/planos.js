@@ -159,7 +159,19 @@ export function assinaturaVipAtiva(assinatura) {
   return assinatura?.status === 'ativa' || assinatura?.status === 'trial'
 }
 
+export function pendenciaExpirada(assinatura, agora = Date.now()) {
+  if (assinatura?.status !== 'pendente' || !assinatura?.updated_at) return false
+  const inicio = new Date(assinatura.updated_at).getTime()
+  if (!Number.isFinite(inicio)) return false
+  return agora - inicio > 24 * 60 * 60 * 1000
+}
+
+export function checkoutPendenteVisivel(assinatura) {
+  return assinatura?.status === 'pendente' && !pendenciaExpirada(assinatura)
+}
+
 export function planoEfetivo(assinatura) {
+  if (pendenciaExpirada(assinatura)) return obterPlano('gratis')
   return assinaturaVipAtiva(assinatura) ? planoDaAssinatura(assinatura) : obterPlano('gratis')
 }
 
@@ -175,6 +187,7 @@ export function diasRestantesTrial(assinatura) {
 }
 
 export function rotuloAssinatura(assinatura) {
+  if (pendenciaExpirada(assinatura)) return obterPlano('gratis').nome
   const plano = planoDaAssinatura(assinatura)
   if (assinatura?.status === 'trial' && assinaturaVipAtiva(assinatura)) {
     return `${plano.nome} (Teste grátis — ${diasRestantesTrial(assinatura)} dias restantes)`

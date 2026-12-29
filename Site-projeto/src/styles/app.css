@@ -728,6 +728,19 @@
   text-align: right;
 }
 
+.plano-atual {
+  flex-wrap: wrap;
+}
+
+.plano-pendente {
+  flex: 1 0 100%;
+  margin-top: 8px;
+}
+
+.plano-pendente p {
+  margin-bottom: 4px;
+}
+
 .planos-cabecalho {
   display: flex;
   justify-content: space-between;

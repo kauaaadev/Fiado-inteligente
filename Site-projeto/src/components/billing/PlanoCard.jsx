@@ -1,9 +1,9 @@
 import { formatarMoeda } from '../../utils/format.js'
 import { economiaAnual, precoDoCiclo } from '../../utils/planos.js'
 
-function PlanoCard({ plano, ciclo, planoAtual, onEscolher }) {
+function PlanoCard({ plano, ciclo, planoAtual, pendente = false, onEscolher }) {
   const preco = precoDoCiclo(plano, ciclo)
-  const atual = plano.id === planoAtual
+  const atual = plano.id === planoAtual && !(pendente && plano.id === 'gratis')
   const economia = economiaAnual(plano)
 
   return (
@@ -31,7 +31,7 @@ function PlanoCard({ plano, ciclo, planoAtual, onEscolher }) {
         onClick={() => onEscolher(plano)}
         disabled={atual}
       >
-        {atual ? 'Plano atual' : plano.trialDias ? 'Começar 30 dias grátis' : 'Continuar no Grátis'}
+        {atual ? 'Plano atual' : plano.trialDias ? 'Começar 30 dias grátis' : pendente ? 'Voltar ao Grátis' : 'Continuar no Grátis'}
       </button>
     </article>
   )

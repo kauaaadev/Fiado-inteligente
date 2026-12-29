@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import EmptyState from '../components/ui/EmptyState.jsx'
 import Skeleton from '../components/ui/Skeleton.jsx'
+import ConfirmModal from '../components/ui/ConfirmModal.jsx'
 import ClienteCard from '../components/clientes/ClienteCard.jsx'
 import ClienteFormModal from '../components/clientes/ClienteFormModal.jsx'
 import TelefoneRapidoModal from '../components/clientes/TelefoneRapidoModal.jsx'
@@ -10,12 +11,14 @@ import { montarLinkWhatsApp } from '../utils/whatsapp.js'
 import AvisoLimite from '../components/dividas/AvisoLimite.jsx'
 import AdSenseBanner from '../components/ads/AdSenseBanner.jsx'
 import { planoEfetivo, usoDoLimite } from '../utils/planos.js'
+import { mensagemExclusaoCliente } from '../utils/clientes.js'
 
 function ClientesPage({ fiado, billing, toast, preview }) {
   const [buscaCliente, setBuscaCliente] = useState('')
   const [salvando, setSalvando] = useState(false)
   const [clienteForm, setClienteForm] = useState({ aberto: false, atual: null })
   const [telefoneRapido, setTelefoneRapido] = useState({ aberto: false, alvo: null })
+  const [clienteExcluir, setClienteExcluir] = useState(null)
 
   const clientesFiltrados = useMemo(() => {
     const termo = normalizarTexto(buscaCliente)
@@ -129,6 +132,7 @@ function ClientesPage({ fiado, billing, toast, preview }) {
               cliente={cliente}
               onEditar={(item) => setClienteForm({ aberto: true, atual: item })}
               onCobrar={cobrarCliente}
+              onExcluir={(item) => setClienteExcluir(item)}
             />
           ))}
         </section>
@@ -152,6 +156,20 @@ function ClientesPage({ fiado, billing, toast, preview }) {
             clienteForm.atual ? 'Cliente atualizado.' : 'Cliente cadastrado.',
           )
           if (ok) setClienteForm({ aberto: false, atual: null })
+        }}
+      />
+
+      <ConfirmModal
+        aberto={Boolean(clienteExcluir)}
+        titulo="Excluir cliente"
+        mensagem={mensagemExclusaoCliente(clienteExcluir)}
+        confirmarTexto="Excluir"
+        perigo
+        carregando={salvando}
+        onFechar={() => setClienteExcluir(null)}
+        onConfirmar={async () => {
+          const ok = await executar(() => fiado.removerCliente(clienteExcluir), 'Cliente excluído.')
+          if (ok) setClienteExcluir(null)
         }}
       />
 

@@ -6,6 +6,9 @@ import {
   decidirEstadoAssinatura,
   montarPayloadPreapproval,
   trialJaUsado,
+  podeVoltarAoGratis,
+  pendenciaExpirada,
+  registroVoltaAoGratis,
 } from '../supabase/functions/_shared/cobranca.ts'
 
 test('payload do preapproval não envia notification_url e inclui teste só quando liberado', () => {
@@ -124,4 +127,36 @@ test('marca o teste como usado depois da primeira ativação', () => {
   assert.equal(trialJaUsado({ trial_started_at: '2026-12-01T00:00:00.000Z' }), true)
   assert.equal(trialJaUsado({ trial_used_at: '2026-12-01T00:00:00.000Z' }), true)
   assert.equal(trialJaUsado({ status: 'pendente' }), false)
+})
+
+test('voltar ao grátis só vale para checkout pendente e não consome o teste', () => {
+  const pendente = {
+    status: 'pendente',
+    plan: 'vip',
+    trial_used_at: null,
+    trial_started_at: null,
+    mp_preapproval_id: 'pre-1',
+  }
+  assert.equal(podeVoltarAoGratis(pendente), true)
+  assert.equal(podeVoltarAoGratis({ status: 'trial', plan: 'vip', trial_ends_at: '2027-01-19T12:00:00.000Z' }), false)
+  assert.equal(podeVoltarAoGratis({ status: 'ativa', plan: 'vip' }), false)
+
+  const registro = registroVoltaAoGratis(pendente, new Date('2026-12-29T12:00:00.000Z'))
+  assert.equal(registro.plan, 'gratis')
+  assert.equal(registro.status, 'ativa')
+  assert.equal(registro.trial_used_at, null)
+  assert.equal(registro.checkout_url, null)
+})
+
+test('pendência com mais de 24 horas é tratada como expirada', () => {
+  const agora = new Date('2026-12-29T12:00:00.000Z')
+  assert.equal(
+    pendenciaExpirada({ status: 'pendente', updated_at: '2026-12-28T11:00:00.000Z' }, agora),
+    true,
+  )
+  assert.equal(
+    pendenciaExpirada({ status: 'pendente', updated_at: '2026-12-29T10:00:00.000Z' }, agora),
+    false,
+  )
+  assert.equal(podeVoltarAoGratis({ status: 'pendente', updated_at: '2026-12-27T12:00:00.000Z' }), true)
 })

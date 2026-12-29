@@ -1,7 +1,9 @@
 import { formatarData, formatarMoeda } from '../../utils/format.js'
 import {
   assinaturaVipAtiva,
+  checkoutPendenteVisivel,
   diasRestantesTrial,
+  pendenciaExpirada,
   planoDaAssinatura,
   precoDoCiclo,
   rotuloAssinatura,
@@ -9,14 +11,16 @@ import {
 
 function statusRotulo(assinatura) {
   if (assinatura.status === 'trial' && assinaturaVipAtiva(assinatura)) return 'Teste grátis'
-  if (assinatura.status === 'pendente') return 'Pagamento pendente'
+  if (checkoutPendenteVisivel(assinatura)) return 'Pagamento pendente'
+  if (pendenciaExpirada(assinatura)) return 'Ativa'
   if (assinatura.status === 'cancelada') return 'Cancelada'
   if (assinatura.status === 'atrasada') return 'Em atraso'
   return 'Ativa'
 }
 
-function PlanoAtualBanner({ assinatura }) {
-  const plano = planoDaAssinatura(assinatura)
+function PlanoAtualBanner({ assinatura, onRetomarCheckout, onVoltarGratis, ocupado = false }) {
+  const pendente = checkoutPendenteVisivel(assinatura)
+  const plano = pendenciaExpirada(assinatura) ? planoDaAssinatura({ plan: 'gratis' }) : planoDaAssinatura(assinatura)
   const preco = precoDoCiclo(plano, assinatura.ciclo)
   const vencimento = assinatura.next_billing_date || assinatura.trial_ends_at || assinatura.renovacao_em
 
@@ -52,6 +56,24 @@ function PlanoAtualBanner({ assinatura }) {
         </p>
         <p>{assinatura.auto_renew ? 'Renovação automática ligada' : 'Renovação automática desligada'}</p>
       </div>
+      {pendente ? (
+        <div className="plano-pendente">
+          <p>Termine o cadastro do cartão no Mercado Pago ou volte ao Grátis.</p>
+          <div className="acoes-modal">
+            <button
+              type="button"
+              className="botao botao-primario"
+              onClick={onRetomarCheckout}
+              disabled={ocupado || !assinatura.checkout_url}
+            >
+              Retomar checkout
+            </button>
+            <button type="button" className="botao botao-secundario" onClick={onVoltarGratis} disabled={ocupado}>
+              Voltar ao Grátis
+            </button>
+          </div>
+        </div>
+      ) : null}
     </section>
   )
 }

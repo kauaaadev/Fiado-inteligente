@@ -17,8 +17,11 @@ No SQL Editor, rode nesta ordem, se ainda não rodou:
 3. `supabase/migrations/0003_lgpd_and_security.sql`
 4. `supabase/migrations/0004_lock_subscriptions.sql`
 5. `supabase/migrations/0005_launch_hardening.sql`
+6. `supabase/migrations/0006_cliente_dividas_cascade.sql`
 
-O `0005` é novo e idempotente. Ele grava `trial_used_at`, impede fatura duplicada, reaplica a trava de escrita em `assinaturas` e `faturas` e passa os limites do Grátis (15 clientes e 30 dívidas em aberto) para o banco. Quem já passou do limite continua editando e quitando o que existe.
+O `0005` é idempotente. Ele grava `trial_used_at`, impede fatura duplicada, reaplica a trava de escrita em `assinaturas` e `faturas` e passa os limites do Grátis (15 clientes e 30 dívidas em aberto) para o banco. Quem já passou do limite continua editando e quitando o que existe.
+
+O `0006` também é idempotente. Ele troca a chave de `dividas.cliente_id` para `ON DELETE CASCADE`. Excluir o cliente apaga as dívidas ligadas a ele. O aplicativo também apaga essas dívidas antes, sempre filtrando pelo `user_id` do dono. O trigger de limite do `0005` conta os clientes que restam, então a exclusão libera vaga no Grátis.
 
 ## 3. Segredos das Edge Functions
 
@@ -93,15 +96,17 @@ Deixe login por e-mail e senha habilitado.
 6. Abra de novo o checkout do mesmo plano. O sistema deve reaproveitar o checkout pendente ou recusar se a assinatura já estiver ativa.
 7. Cancele a renovação na própria página, com a confirmação. No teste, o VIP segue até o fim dos 30 dias.
 8. Tente assinar de novo depois de já ter usado o teste. O novo checkout não deve oferecer outros 30 dias grátis.
-9. No portal LGPD, exporte o JSON e só exclua uma conta de teste. A exclusão deve cancelar a assinatura no Mercado Pago antes de apagar a conta.
-10. No painel do Mercado Pago, confira se os webhooks de produção chegaram com HTTP 200.
+9. Abra o checkout e abandone o Mercado Pago. O banner deve pedir para terminar o cartão ou voltar ao Grátis. **Voltar ao Grátis** cancela a tentativa e não consome o teste.
+10. Em **Clientes**, exclua um cliente de teste. A confirmação avisa que as dívidas também saem. No Grátis, a vaga do limite de 15 volta a aparecer.
+11. No portal LGPD, exporte o JSON e só exclua uma conta de teste. A exclusão deve cancelar a assinatura no Mercado Pago antes de apagar a conta.
+12. No painel do Mercado Pago, confira se os webhooks de produção chegaram com HTTP 200.
 
 ## 9. O que ainda depende de você
 
 - Preencher `src/config/dadosEmpresa.js`
-- Rodar o `0005`
+- Rodar o `0005` e o `0006`
 - Gravar os três segredos
-- Republicar as quatro funções
+- Republicar as quatro funções, principalmente `mp-cancel-subscription`
 - Configurar o webhook de produção e o Site URL
 - Conferir as variáveis da Vercel e fazer o deploy do frontend
 - Testar o fluxo com as credenciais `APP_USR-`

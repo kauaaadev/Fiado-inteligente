@@ -37,6 +37,39 @@ export async function criarCliente({ nome, telefone, observacao }, userId) {
   return data
 }
 
+export async function excluirCliente(cliente, userId) {
+  exigirCliente()
+  if (!userId) {
+    throw new Error('Faça login para excluir o cliente.')
+  }
+
+  const ids = (cliente?.dividas || [])
+    .map((divida) => divida?.id)
+    .filter((id) => id !== null && id !== undefined && id !== '')
+
+  if (ids.length > 0) {
+    const { error: erroDividas } = await supabase
+      .from('dividas')
+      .delete()
+      .eq('user_id', userId)
+      .in('id', ids)
+    if (erroDividas) throw erroDividas
+  }
+
+  const idCliente = Number(cliente?.id)
+  const salvo = cliente?.origem !== 'divida' && Number.isFinite(idCliente) && !String(cliente?.id || '').startsWith('tmp-')
+  if (!salvo) return { apagouCliente: false, dividas: ids.length }
+
+  const { error } = await supabase
+    .from('clientes')
+    .delete()
+    .eq('id', idCliente)
+    .eq('user_id', userId)
+
+  if (error) throw error
+  return { apagouCliente: true, dividas: ids.length }
+}
+
 export async function atualizarCliente(id, { nome, telefone, observacao }, userId) {
   exigirCliente()
   const { data, error } = await supabase

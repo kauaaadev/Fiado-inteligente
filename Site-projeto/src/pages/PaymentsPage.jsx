@@ -11,7 +11,7 @@ import FaturasTabela from '../components/billing/FaturasTabela.jsx'
 import FaqCobranca from '../components/billing/FaqCobranca.jsx'
 import UsoLimites from '../components/billing/UsoLimites.jsx'
 import ComparativoPlanos from '../components/billing/ComparativoPlanos.jsx'
-import { PLANOS, planoEfetivo } from '../utils/planos.js'
+import { PLANOS, checkoutPendenteVisivel, planoEfetivo } from '../utils/planos.js'
 import { formatarMoeda } from '../utils/format.js'
 import { saldoAberto } from '../utils/dividas.js'
 import { comPreview } from '../utils/rotas.js'
@@ -24,6 +24,8 @@ function PaymentsPage({ fiado, billing, toast, preview }) {
   const [nomeLoja, setNomeLoja] = useState(billing.assinatura.store_name || '')
   const [cancelarAberto, setCancelarAberto] = useState(false)
   const [cancelando, setCancelando] = useState(false)
+  const [voltarGratisAberto, setVoltarGratisAberto] = useState(false)
+  const [voltandoGratis, setVoltandoGratis] = useState(false)
   const [searchParams, setSearchParams] = useSearchParams()
   const recarregarAssinatura = useRef(billing.recarregar)
   const mostrarToast = useRef(toast.mostrar)
@@ -80,6 +82,7 @@ function PaymentsPage({ fiado, billing, toast, preview }) {
   )
 
   const plano = planoEfetivo(billing.assinatura)
+  const checkoutPendente = checkoutPendenteVisivel(billing.assinatura)
   const cobrancaPendente =
     !billing.capacidades.tabelaAssinaturas ||
     !billing.capacidades.tabelaFaturas ||
@@ -161,7 +164,18 @@ function PaymentsPage({ fiado, billing, toast, preview }) {
         <Skeleton linhas={2} />
       ) : (
         <>
-          <PlanoAtualBanner assinatura={billing.assinatura} />
+          <PlanoAtualBanner
+            assinatura={billing.assinatura}
+            ocupado={salvando || voltandoGratis}
+            onRetomarCheckout={() => {
+              if (billing.assinatura.checkout_url) {
+                window.location.assign(billing.assinatura.checkout_url)
+                return
+              }
+              abrirCheckout(billing.assinatura.plan || billing.assinatura.plano)
+            }}
+            onVoltarGratis={() => setVoltarGratisAberto(true)}
+          />
           <UsoLimites plano={plano} uso={uso} />
 
           {(billing.assinatura.status === 'trial' || billing.assinatura.status === 'ativa') &&
@@ -227,8 +241,12 @@ function PaymentsPage({ fiado, billing, toast, preview }) {
                 plano={item}
                 ciclo={ciclo}
                 planoAtual={plano.id}
+                pendente={checkoutPendente}
                 onEscolher={(escolhido) => {
-                  if (escolhido.id === 'gratis') return
+                  if (escolhido.id === 'gratis') {
+                    if (checkoutPendente) setVoltarGratisAberto(true)
+                    return
+                  }
                   if (preview) {
                     setModoTrial('ativar')
                     setPlanoTrial(escolhido)
@@ -264,6 +282,28 @@ function PaymentsPage({ fiado, billing, toast, preview }) {
         carregando={salvando}
         onFechar={() => setPlanoTrial(null)}
         onAtivar={ativarTrial}
+      />
+
+      <ConfirmModal
+        aberto={voltarGratisAberto}
+        titulo="Voltar ao plano Grátis"
+        mensagem="A tentativa de pagamento no Mercado Pago será cancelada. O teste de 30 dias não é consumido se o cartão ainda não foi autorizado."
+        confirmarTexto="Voltar ao Grátis"
+        cancelarTexto="Continuar o checkout"
+        carregando={voltandoGratis}
+        onFechar={() => setVoltarGratisAberto(false)}
+        onConfirmar={async () => {
+          setVoltandoGratis(true)
+          try {
+            const resultado = await billing.abandonarCheckout()
+            toast.mostrar(resultado?.mensagem || 'Você voltou ao plano Grátis.', 'sucesso')
+            setVoltarGratisAberto(false)
+          } catch (error) {
+            toast.mostrar(error.message || 'Não foi possível voltar ao Grátis.', 'erro')
+          } finally {
+            setVoltandoGratis(false)
+          }
+        }}
       />
 
       <ConfirmModal

@@ -1,6 +1,6 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.120.0'
 import { respostaCors, respostaOptions } from '../_shared/cors.ts'
-import { decidirEstadoAssinatura } from '../_shared/cobranca.ts'
+import { decidirEstadoAssinatura, podeVoltarAoGratis, registroVoltaAoGratis } from '../_shared/cobranca.ts'
 import { cancelarPreapproval } from '../_shared/mercadoPago.ts'
 
 Deno.serve(async (req) => {
@@ -31,9 +31,12 @@ Deno.serve(async (req) => {
     }
 
     const admin = createClient(supabaseUrl, serviceKey)
+    const corpo = await req.json().catch(() => ({}))
+    const voltarGratis = String(corpo.acao || '') === 'voltar_gratis'
+
     const { data: atual, error: erroLeitura } = await admin
       .from('assinaturas')
-      .select('id, plan, plano, ciclo, status, trial_started_at, trial_ends_at, trial_used_at, next_billing_date, renovacao_em, mp_preapproval_id, auto_renew')
+      .select('id, plan, plano, ciclo, status, trial_started_at, trial_ends_at, trial_used_at, next_billing_date, renovacao_em, mp_preapproval_id, auto_renew, updated_at')
       .eq('user_id', authData.user.id)
       .maybeSingle()
 
@@ -42,8 +45,53 @@ Deno.serve(async (req) => {
       return respostaCors(req, { erro: 'Não foi possível ler a assinatura agora.' }, 500)
     }
 
+    if (voltarGratis) {
+      if (!atual) {
+        return respostaCors(req, {
+          ok: true,
+          status: 'ativa',
+          plan: 'gratis',
+          mensagem: 'Você já está no plano Grátis.',
+        })
+      }
+      if (!podeVoltarAoGratis(atual)) {
+        return respostaCors(req, {
+          erro: 'Uma assinatura ativa ou em teste não volta ao Grátis por este caminho. Cancele a renovação se quiser encerrar o plano pago.',
+        }, 409)
+      }
+
+      if (atual?.mp_preapproval_id) {
+        await cancelarPreapproval(atual.mp_preapproval_id, mpToken)
+      }
+
+      const registro = registroVoltaAoGratis(atual)
+      const { error: erroVolta } = await admin
+        .from('assinaturas')
+        .update(registro)
+        .eq('user_id', authData.user.id)
+
+      if (erroVolta) {
+        console.error('[mp-cancel-subscription] falha ao voltar ao grátis', erroVolta.code || 'sem-codigo')
+        return respostaCors(req, { erro: 'Não foi possível voltar ao plano Grátis agora. Tente de novo.' }, 500)
+      }
+
+      return respostaCors(req, {
+        ok: true,
+        status: 'ativa',
+        plan: 'gratis',
+        trial_used_at: registro.trial_used_at,
+        mensagem: 'Você voltou ao plano Grátis. O teste de 30 dias continua disponível se ainda não tiver sido usado.',
+      })
+    }
+
     if (!atual?.mp_preapproval_id) {
       return respostaCors(req, { erro: 'Não há assinatura do Mercado Pago para cancelar nesta conta.' }, 400)
+    }
+
+    if (String(atual.status || '') === 'pendente') {
+      return respostaCors(req, {
+        erro: 'Este checkout ainda não foi concluído. Use voltar ao Grátis para cancelar a tentativa.',
+      }, 409)
     }
 
     await cancelarPreapproval(atual.mp_preapproval_id, mpToken)

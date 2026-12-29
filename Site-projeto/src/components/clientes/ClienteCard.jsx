@@ -1,6 +1,6 @@
 import { formatarMoeda, formatarTelefone } from '../../utils/format.js'
 
-function ClienteCard({ cliente, onEditar, onCobrar }) {
+function ClienteCard({ cliente, onEditar, onCobrar, onExcluir }) {
   const deve = cliente.saldoAberto > 0
 
   return (
@@ -37,6 +37,9 @@ function ClienteCard({ cliente, onEditar, onCobrar }) {
         ) : null}
         <button type="button" className="botao botao-secundario" onClick={() => onEditar(cliente)}>
           {cliente.origem === 'cadastro' ? 'Editar' : 'Completar cadastro'}
+        </button>
+        <button type="button" className="botao botao-fantasma perigo" onClick={() => onExcluir(cliente)}>
+          Excluir
         </button>
       </div>
     </article>

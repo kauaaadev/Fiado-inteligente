@@ -3,6 +3,7 @@ import {
   ativarTrialVip,
   atualizarNomeLoja,
   cancelarRenovacao,
+  voltarAoGratis,
   carregarFaturas,
   configurarMetodoPagamento,
   detectarCobranca,
@@ -124,6 +125,19 @@ export function useBilling(user, preview, previewCobranca) {
     return resultado
   }
 
+  async function abandonarCheckout() {
+    if (preview) {
+      return aplicarPreview({
+        ...assinaturaPadrao(),
+        store_name: assinatura.store_name || '',
+        trial_used_at: assinatura.trial_used_at || null,
+      })
+    }
+    const resultado = await voltarAoGratis()
+    await recarregar()
+    return resultado
+  }
+
   async function salvarNomeLoja(storeName) {
     if (preview) return aplicarPreview({ ...assinatura, store_name: storeName })
     const salva = await atualizarNomeLoja(user.id, storeName)
@@ -161,6 +175,7 @@ export function useBilling(user, preview, previewCobranca) {
     salvarMetodo,
     ativarTrial,
     cancelarAutoRenew,
+    abandonarCheckout,
     salvarNomeLoja,
   }
 }
