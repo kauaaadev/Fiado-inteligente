@@ -154,9 +154,9 @@
 }
 
 .botao-suporte {
-  position: fixed;
-  left: max(16px, var(--safe-left));
-  bottom: max(16px, var(--safe-bottom));
+  position: static;
+  left: auto;
+  bottom: auto;
   z-index: 25;
   min-height: 44px;
   min-width: 44px;
@@ -173,15 +173,25 @@
   border: 0;
 }
 
+.botao-suporte-curto {
+  display: none;
+}
+
 .botao-suporte:disabled {
   opacity: 1;
   background: var(--btn-secondary);
   color: var(--ink);
 }
 
-body.cookies-abertos .botao-suporte {
-  bottom: max(148px, calc(132px + var(--safe-bottom)));
+body.suporte-loja-pro .app-shell {
+  padding-bottom: 32px;
 }
+
+.botao-suporte {
+  margin: 16px 0 0;
+}
+
+
 
 body.modal-aberto .botao-suporte {
   display: none;
@@ -197,9 +207,12 @@ body.modal-aberto .botao-suporte {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
-  .botao-suporte {
-    bottom: max(16px, var(--safe-bottom));
-    max-width: calc(100% - 32px);
+  .botao-suporte-texto {
+    display: none;
+  }
+
+  .botao-suporte-curto {
+    display: inline;
   }
 }
 

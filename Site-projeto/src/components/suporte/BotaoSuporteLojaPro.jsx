@@ -1,7 +1,15 @@
+import { useEffect } from 'react'
 import { linkSuporteLojaPro, lojaProAtivo } from '../../utils/lojaPro.js'
 
 function BotaoSuporteLojaPro({ assinatura, preview = false }) {
-  if (!lojaProAtivo(assinatura)) return null
+  const visivel = lojaProAtivo(assinatura)
+
+  useEffect(() => {
+    document.body.classList.toggle('suporte-loja-pro', visivel)
+    return () => document.body.classList.remove('suporte-loja-pro')
+  }, [visivel])
+
+  if (!visivel) return null
 
   const link = linkSuporteLojaPro()
   if (!link && !preview) return null
@@ -20,8 +28,10 @@ function BotaoSuporteLojaPro({ assinatura, preview = false }) {
       href={link}
       target="_blank"
       rel="noopener noreferrer"
+      aria-label="Suporte prioritário do Loja Pro no WhatsApp"
     >
-      Suporte prioritário
+      <span className="botao-suporte-texto">Suporte prioritário</span>
+      <span className="botao-suporte-curto" aria-hidden="true">Suporte</span>
     </a>
   )
 }
