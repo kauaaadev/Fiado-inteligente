@@ -5,6 +5,7 @@ function AppNav({ preview, totais }) {
   const links = [
     { to: '/', rotulo: 'Dívidas', total: totais.dividas },
     { to: '/clientes', rotulo: 'Clientes', total: totais.clientes },
+    { to: '/relatorios', rotulo: 'Relatórios' },
     { to: '/pagamentos', rotulo: 'Pagamentos' },
   ]
 

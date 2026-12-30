@@ -57,7 +57,7 @@ export const PLANOS = [
   {
     id: 'loja_pro',
     nome: 'Loja Pro',
-    resumo: 'Para quem quer o VIP e atendimento dedicado.',
+    resumo: 'Para a loja que quer relatórios, extrato do cliente e suporte prioritário.',
     precoMensal: 89.9,
     precoAnual: 899,
     trialDias: 30,
@@ -75,10 +75,10 @@ export const PLANOS = [
     },
     recursos: [
       'Tudo do Plano VIP',
-      'Sem anúncios',
-      'Prioridade no suporte',
-      'Resumo financeiro avançado',
-      '30 dias grátis com renovação automática',
+      'Relatórios da loja',
+      'Extrato do cliente no WhatsApp',
+      'Suporte prioritário no WhatsApp',
+      'Troca do VIP para o Loja Pro sem perder o período já liberado',
     ],
   },
 ]

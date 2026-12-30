@@ -40,23 +40,35 @@ Deno.serve(async (req) => {
     const userId = authData.user.id
     const admin = createClient(supabaseUrl, serviceKey)
 
-    const { data: assinatura, error: erroAssinatura } = await admin
+    let leituraAssinatura = await admin
       .from('assinaturas')
-      .select('mp_preapproval_id')
+      .select('mp_preapproval_id, upgrade_preapproval_id')
       .eq('user_id', userId)
       .maybeSingle()
+    if (leituraAssinatura.error) {
+      leituraAssinatura = await admin
+        .from('assinaturas')
+        .select('mp_preapproval_id')
+        .eq('user_id', userId)
+        .maybeSingle()
+    }
+    const assinatura = leituraAssinatura.data
+    const erroAssinatura = leituraAssinatura.error
 
     if (erroAssinatura) {
       console.error('[delete-account] falha ao ler assinatura', erroAssinatura.code || 'sem-codigo')
       return respostaCors(req, { erro: 'Não foi possível conferir a assinatura antes de excluir a conta.' }, 500)
     }
 
-    if (assinatura?.mp_preapproval_id) {
+    const idsParaCancelar = [assinatura?.mp_preapproval_id, assinatura?.upgrade_preapproval_id].filter(Boolean)
+    if (idsParaCancelar.length > 0) {
       if (!mpToken) {
         return respostaCors(req, { erro: 'Não foi possível cancelar a assinatura no Mercado Pago antes de excluir a conta.' }, 500)
       }
       try {
-        await cancelarPreapproval(assinatura.mp_preapproval_id, mpToken)
+        for (const preapprovalId of idsParaCancelar) {
+          await cancelarPreapproval(String(preapprovalId), mpToken)
+        }
       } catch {
         console.error('[delete-account] falha ao cancelar assinatura no Mercado Pago')
         return respostaCors(req, { erro: 'Cancele a assinatura no Mercado Pago e tente excluir a conta de novo.' }, 502)

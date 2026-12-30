@@ -8,6 +8,9 @@ const LINHAS = [
   ['Resumo financeiro avançado', 'Não', 'Sim', 'Sim'],
   ['Sem anúncios', 'Não', 'Sim', 'Sim'],
   ['Suporte dedicado', 'Não', 'Não', 'Sim'],
+  ['Relatórios da loja', 'Não', 'Não', 'Sim'],
+  ['Extrato do cliente no WhatsApp', 'Não', 'Não', 'Sim'],
+  ['Suporte prioritário no WhatsApp', 'Não', 'Não', 'Sim'],
 ]
 
 function ComparativoPlanos() {

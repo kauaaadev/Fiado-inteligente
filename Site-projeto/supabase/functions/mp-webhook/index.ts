@@ -2,6 +2,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.120.0'
 import { respostaCors, respostaOptions } from '../_shared/cors.ts'
 import { avisoDePreapprovalAntigo, decidirEstadoAssinatura, planoDaAssinatura } from '../_shared/cobranca.ts'
 import { buscarMercadoPago } from '../_shared/mercadoPago.ts'
+import { concluirUpgradeSeAutorizado } from '../_shared/upgradeWebhook.ts'
 import { classificarTopico, dataIdDaQuery, validarAssinaturaWebhook } from '../_shared/webhook.ts'
 
 function texto(valor: unknown) {
@@ -87,11 +88,16 @@ Deno.serve(async (req) => {
     )
     if (!referencia) return respostaCors(req, { ok: true, semUsuario: true })
 
-    const { data: atual, error: erroLeitura } = await admin
-      .from('assinaturas')
-      .select('id, plan, plano, ciclo, status, trial_started_at, trial_ends_at, trial_used_at, next_billing_date, renovacao_em, mp_preapproval_id, auto_renew')
-      .eq('user_id', referencia)
-      .maybeSingle()
+    const camposBase =
+      'id, plan, plano, ciclo, status, trial_started_at, trial_ends_at, trial_used_at, next_billing_date, renovacao_em, mp_preapproval_id, auto_renew'
+    const camposUpgrade =
+      `${camposBase}, upgrade_preapproval_id, upgrade_checkout_url, upgrade_ciclo, upgrade_started_at, mp_preapproval_anterior_id`
+    let leitura = await admin.from('assinaturas').select(camposUpgrade).eq('user_id', referencia).maybeSingle()
+    if (leitura.error) {
+      leitura = await admin.from('assinaturas').select(camposBase).eq('user_id', referencia).maybeSingle()
+    }
+    const atual = leitura.data
+    const erroLeitura = leitura.error
 
     if (erroLeitura) {
       console.error('[mp-webhook] falha ao ler assinatura', erroLeitura.code || 'sem-codigo')
@@ -99,6 +105,26 @@ Deno.serve(async (req) => {
     }
 
     const preapprovalId = texto(preapproval?.id || '')
+    const upgrade = await concluirUpgradeSeAutorizado({
+      admin,
+      atual,
+      preapproval,
+      preapprovalId,
+      mpToken,
+      userId: referencia,
+    })
+    if (upgrade.tratado) {
+      return respostaCors(req, { ok: true, upgrade: true, ignorado: Boolean(upgrade.ignorado) })
+    }
+
+    if (
+      (atual as { mp_preapproval_anterior_id?: string | null } | null)?.mp_preapproval_anterior_id &&
+      preapprovalId &&
+      preapprovalId === String((atual as { mp_preapproval_anterior_id?: string | null }).mp_preapproval_anterior_id)
+    ) {
+      return respostaCors(req, { ok: true, ignorado: true })
+    }
+
     if (avisoDePreapprovalAntigo(atual, preapprovalId)) {
       return respostaCors(req, { ok: true, ignorado: true })
     }

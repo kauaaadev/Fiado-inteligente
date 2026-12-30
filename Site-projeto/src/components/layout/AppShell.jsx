@@ -6,6 +6,7 @@ import AppNav from './AppNav.jsx'
 import Banner from '../ui/Banner.jsx'
 import LegalFooter from './LegalFooter.jsx'
 import VipWelcomePopup from '../billing/VipWelcomePopup.jsx'
+import BotaoSuporteLojaPro from '../suporte/BotaoSuporteLojaPro.jsx'
 import { precisaPedirNome } from '../../utils/saudacao.js'
 
 function chaveNomePedido(userId) {
@@ -93,6 +94,7 @@ function AppShell({ user, preview, fiado, billing, onSair, onSalvarNome }) {
         </div>
       </main>
       <LegalFooter preview={preview} />
+      <BotaoSuporteLojaPro assinatura={billing.assinatura} preview={preview} />
 
       <NomeModal
         aberto={pedirNome || editandoNome}

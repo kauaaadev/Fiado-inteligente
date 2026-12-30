@@ -15,6 +15,7 @@ import { PLANOS, checkoutPendenteVisivel, planoEfetivo } from '../utils/planos.j
 import { formatarMoeda } from '../utils/format.js'
 import { saldoAberto } from '../utils/dividas.js'
 import { comPreview } from '../utils/rotas.js'
+import { cancelarUpgradeLojaPro, iniciarUpgradeLojaPro } from '../services/upgradeLojaPro.js'
 
 function PaymentsPage({ fiado, billing, toast, preview }) {
   const [ciclo, setCiclo] = useState(billing.assinatura.ciclo || 'mensal')
@@ -26,6 +27,8 @@ function PaymentsPage({ fiado, billing, toast, preview }) {
   const [cancelando, setCancelando] = useState(false)
   const [voltarGratisAberto, setVoltarGratisAberto] = useState(false)
   const [voltandoGratis, setVoltandoGratis] = useState(false)
+  const [upgradeAberto, setUpgradeAberto] = useState(false)
+  const [upgradeOcupado, setUpgradeOcupado] = useState(false)
   const [searchParams, setSearchParams] = useSearchParams()
   const recarregarAssinatura = useRef(billing.recarregar)
   const mostrarToast = useRef(toast.mostrar)
@@ -83,6 +86,8 @@ function PaymentsPage({ fiado, billing, toast, preview }) {
 
   const plano = planoEfetivo(billing.assinatura)
   const checkoutPendente = checkoutPendenteVisivel(billing.assinatura)
+  const upgradePendente = Boolean(billing.assinatura.upgrade_preapproval_id)
+  const vipPodeTrocar = plano.id === 'vip'
   const cobrancaPendente =
     !billing.capacidades.tabelaAssinaturas ||
     !billing.capacidades.tabelaFaturas ||
@@ -178,6 +183,68 @@ function PaymentsPage({ fiado, billing, toast, preview }) {
           />
           <UsoLimites plano={plano} uso={uso} />
 
+          {upgradePendente ? (
+            <section className="gestao-assinatura">
+              <h2>Troca para o Loja Pro em andamento</h2>
+              <p>
+                O Plano VIP continua ativo enquanto o checkout do Loja Pro não for autorizado.
+                Se você sair agora, nada muda na cobrança atual.
+              </p>
+              <div className="acoes-modal">
+                <button
+                  type="button"
+                  className="botao botao-primario"
+                  onClick={async () => {
+                    if (preview) {
+                      const fim = billing.assinatura.trial_ends_at || billing.assinatura.next_billing_date
+                      await billing.salvarUpgradePreview({
+                        plan: 'loja_pro',
+                        plano: 'loja_pro',
+                        ciclo: billing.assinatura.upgrade_ciclo || ciclo,
+                        status: billing.assinatura.status === 'trial' ? 'trial' : 'ativa',
+                        trial_ends_at: billing.assinatura.status === 'trial' ? fim : billing.assinatura.trial_ends_at,
+                        next_billing_date: fim,
+                        upgrade_preapproval_id: null,
+                        upgrade_checkout_url: null,
+                        upgrade_ciclo: null,
+                      })
+                      toast.mostrar('Loja Pro liberado no preview. O período já liberado foi mantido.', 'sucesso')
+                      return
+                    }
+                    if (billing.assinatura.upgrade_checkout_url) {
+                      window.location.assign(billing.assinatura.upgrade_checkout_url)
+                    }
+                  }}
+                >
+                  {preview ? 'Confirmar Loja Pro no preview' : 'Retomar checkout do Loja Pro'}
+                </button>
+                <button
+                  type="button"
+                  className="botao botao-secundario"
+                  disabled={upgradeOcupado}
+                  onClick={async () => {
+                    setUpgradeOcupado(true)
+                    try {
+                      if (preview) {
+                        await billing.salvarUpgradePreview(null)
+                      } else {
+                        await cancelarUpgradeLojaPro()
+                        await billing.recarregar()
+                      }
+                      toast.mostrar('A troca foi cancelada. O Plano VIP continua ativo.', 'sucesso')
+                    } catch (error) {
+                      toast.mostrar(error.message || 'Não foi possível cancelar a troca.', 'erro')
+                    } finally {
+                      setUpgradeOcupado(false)
+                    }
+                  }}
+                >
+                  Manter o VIP
+                </button>
+              </div>
+            </section>
+          ) : null}
+
           {(billing.assinatura.status === 'trial' || billing.assinatura.status === 'ativa') &&
           ['vip', 'loja_pro'].includes(billing.assinatura.plan || billing.assinatura.plano) ? (
             <section className="gestao-assinatura">
@@ -247,6 +314,10 @@ function PaymentsPage({ fiado, billing, toast, preview }) {
                     if (checkoutPendente) setVoltarGratisAberto(true)
                     return
                   }
+                  if (escolhido.id === 'loja_pro' && vipPodeTrocar) {
+                    setUpgradeAberto(true)
+                    return
+                  }
                   if (preview) {
                     setModoTrial('ativar')
                     setPlanoTrial(escolhido)
@@ -282,6 +353,41 @@ function PaymentsPage({ fiado, billing, toast, preview }) {
         carregando={salvando}
         onFechar={() => setPlanoTrial(null)}
         onAtivar={ativarTrial}
+      />
+
+      <ConfirmModal
+        aberto={upgradeAberto}
+        titulo="Trocar o VIP pelo Loja Pro"
+        mensagem={
+          billing.assinatura.status === 'trial'
+            ? 'O restante do teste do VIP continua no Loja Pro, com a mesma data de fim. O VIP só é cancelado depois que o Mercado Pago autorizar o Loja Pro. Se você abandonar o checkout, o VIP segue igual.'
+            : 'O Loja Pro começa agora. A primeira cobrança do Loja Pro fica para o fim do período VIP que você já pagou, para não cobrar duas vezes. O VIP só é cancelado depois que o Loja Pro for autorizado. Se abandonar o checkout, o VIP continua.'
+        }
+        confirmarTexto="Continuar para o Loja Pro"
+        cancelarTexto="Manter o VIP"
+        carregando={upgradeOcupado}
+        onFechar={() => setUpgradeAberto(false)}
+        onConfirmar={async () => {
+          setUpgradeOcupado(true)
+          try {
+            if (preview) {
+              await billing.salvarUpgradePreview({
+                upgrade_preapproval_id: 'preview-upgrade',
+                upgrade_checkout_url: '',
+                upgrade_ciclo: ciclo,
+              })
+              toast.mostrar('No preview, a troca fica pendente e o VIP continua até você confirmar o Loja Pro.', 'sucesso')
+              setUpgradeAberto(false)
+              return
+            }
+            const checkout = await iniciarUpgradeLojaPro(ciclo)
+            window.location.assign(checkout.checkoutUrl)
+          } catch (error) {
+            toast.mostrar(error.message || 'Não foi possível iniciar a troca.', 'erro')
+          } finally {
+            setUpgradeOcupado(false)
+          }
+        }}
       />
 
       <ConfirmModal

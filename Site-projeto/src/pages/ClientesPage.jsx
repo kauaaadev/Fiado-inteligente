@@ -8,6 +8,7 @@ import TelefoneRapidoModal from '../components/clientes/TelefoneRapidoModal.jsx'
 import { saldoAberto } from '../utils/dividas.js'
 import { normalizarTexto } from '../utils/format.js'
 import { montarLinkWhatsApp } from '../utils/whatsapp.js'
+import { lojaProAtivo, montarLinkExtrato } from '../utils/lojaPro.js'
 import AvisoLimite from '../components/dividas/AvisoLimite.jsx'
 import AdSenseBanner from '../components/ads/AdSenseBanner.jsx'
 import { planoEfetivo, usoDoLimite } from '../utils/planos.js'
@@ -17,7 +18,7 @@ function ClientesPage({ fiado, billing, toast, preview }) {
   const [buscaCliente, setBuscaCliente] = useState('')
   const [salvando, setSalvando] = useState(false)
   const [clienteForm, setClienteForm] = useState({ aberto: false, atual: null })
-  const [telefoneRapido, setTelefoneRapido] = useState({ aberto: false, alvo: null })
+  const [telefoneRapido, setTelefoneRapido] = useState({ aberto: false, alvo: null, acao: 'cobrar' })
   const [clienteExcluir, setClienteExcluir] = useState(null)
 
   const clientesFiltrados = useMemo(() => {
@@ -35,6 +36,7 @@ function ClientesPage({ fiado, billing, toast, preview }) {
   const plano = planoEfetivo(billing.assinatura)
   const usoClientes = usoDoLimite(fiado.clientes.length, plano.limites.clientes)
   const nomeLoja = billing.beneficios.whatsappPersonalizado ? billing.assinatura.store_name : ''
+  const podeExtrato = lojaProAtivo(billing.assinatura)
 
   async function executar(acao, sucesso) {
     setSalvando(true)
@@ -54,6 +56,20 @@ function ClientesPage({ fiado, billing, toast, preview }) {
     }
   }
 
+  function enviarExtrato(cliente) {
+    const link = montarLinkExtrato({
+      telefone: cliente.telefone,
+      nome: cliente.nome,
+      dividas: cliente.dividas || [],
+      nomeLoja,
+    })
+    if (!link) {
+      setTelefoneRapido({ aberto: true, alvo: cliente, acao: 'extrato' })
+      return
+    }
+    window.open(link, '_blank', 'noopener,noreferrer')
+  }
+
   function cobrarCliente(cliente) {
     const abertas = (cliente.dividas || []).filter((item) => saldoAberto(item) > 0)
     const link = montarLinkWhatsApp({
@@ -65,7 +81,7 @@ function ClientesPage({ fiado, billing, toast, preview }) {
     })
 
     if (!link) {
-      setTelefoneRapido({ aberto: true, alvo: cliente })
+      setTelefoneRapido({ aberto: true, alvo: cliente, acao: 'cobrar' })
       return
     }
 
@@ -132,6 +148,7 @@ function ClientesPage({ fiado, billing, toast, preview }) {
               cliente={cliente}
               onEditar={(item) => setClienteForm({ aberto: true, atual: item })}
               onCobrar={cobrarCliente}
+              onExtrato={podeExtrato ? enviarExtrato : undefined}
               onExcluir={(item) => setClienteExcluir(item)}
             />
           ))}
@@ -177,20 +194,27 @@ function ClientesPage({ fiado, billing, toast, preview }) {
         aberto={telefoneRapido.aberto}
         alvo={telefoneRapido.alvo}
         salvando={salvando}
-        onFechar={() => setTelefoneRapido({ aberto: false, alvo: null })}
+        onFechar={() => setTelefoneRapido({ aberto: false, alvo: null, acao: 'cobrar' })}
         onSalvar={async (telefone) => {
           const alvo = telefoneRapido.alvo
+          const acao = telefoneRapido.acao
           const ok = await executar(() => fiado.salvarTelefoneRapido(alvo, telefone), 'WhatsApp salvo.')
           if (!ok) return
-          setTelefoneRapido({ aberto: false, alvo: null })
-          const itens = (alvo.dividas || []).filter((item) => saldoAberto(item) > 0)
-          const link = montarLinkWhatsApp({
-            telefone,
-            nome: alvo.nome,
-            itens,
-            saldoTotal: alvo.saldoAberto,
-            nomeLoja,
-          })
+          setTelefoneRapido({ aberto: false, alvo: null, acao: 'cobrar' })
+          const link = acao === 'extrato'
+            ? montarLinkExtrato({
+              telefone,
+              nome: alvo.nome,
+              dividas: alvo.dividas || [],
+              nomeLoja,
+            })
+            : montarLinkWhatsApp({
+              telefone,
+              nome: alvo.nome,
+              itens: (alvo.dividas || []).filter((item) => saldoAberto(item) > 0),
+              saldoTotal: alvo.saldoAberto,
+              nomeLoja,
+            })
           if (link) window.open(link, '_blank', 'noopener,noreferrer')
         }}
       />

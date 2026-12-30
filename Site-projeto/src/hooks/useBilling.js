@@ -145,6 +145,19 @@ export function useBilling(user, preview, previewCobranca) {
     return salva
   }
 
+  async function salvarUpgradePreview(dados) {
+    if (!preview) return assinatura
+    if (!dados) {
+      return aplicarPreview({
+        ...assinatura,
+        upgrade_preapproval_id: null,
+        upgrade_checkout_url: null,
+        upgrade_ciclo: null,
+      })
+    }
+    return aplicarPreview({ ...assinatura, ...dados })
+  }
+
   async function pedirCheckout(planoId, ciclo) {
     if (preview) {
       return {
@@ -177,5 +190,6 @@ export function useBilling(user, preview, previewCobranca) {
     cancelarAutoRenew,
     abandonarCheckout,
     salvarNomeLoja,
+    salvarUpgradePreview,
   }
 }
