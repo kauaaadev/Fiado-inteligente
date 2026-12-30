@@ -192,7 +192,7 @@ function RelatoriosPage({ fiado, billing, preview }) {
                     {item.nome}
                     <small> desde {formatarData(item.dividaMaisAntiga)}</small>
                   </span>
-                  <strong>{item.diasAtraso} dias</strong>
+                  <strong>{item.diasAtraso} {item.diasAtraso === 1 ? 'dia' : 'dias'}</strong>
                 </li>
               ))}
             </ol>
@@ -210,7 +210,7 @@ function RelatoriosPage({ fiado, billing, preview }) {
               <li key={item.produto}>
                 <span>
                   {item.produto}
-                  <small> {item.quantidade} lançamentos</small>
+                  <small> {item.quantidade} {item.quantidade === 1 ? 'lançamento' : 'lançamentos'}</small>
                 </span>
                 <strong>{formatarMoeda(item.vendido)}</strong>
               </li>

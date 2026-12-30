@@ -233,6 +233,7 @@ function CheckoutPage({ billing, user, preview }) {
           <strong>{formatarMoeda(preco)}</strong>
           <span>{ciclo === 'anual' ? 'Depois, cobrança anual' : 'Depois, cobrança mensal'}</span>
           <p>Primeira cobrança: {formatarData(primeira)}.</p>
+          <p>A assinatura renova automaticamente. Cancele quando quiser em Pagamentos.</p>
           <ul className="checkout-beneficios">
             {(plano.recursos || []).slice(0, 4).map((item) => (
               <li key={item}>{item}</li>
