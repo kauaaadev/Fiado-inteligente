@@ -1,10 +1,18 @@
 import { useEffect, useState } from 'react'
 import { supabase, supabaseConfigurado } from '../services/supabase.js'
+import {
+  assinarRecuperacao,
+  estadoRecuperacao,
+  limparRecuperacao,
+} from '../services/recuperacaoSenha.js'
 import { limparNome, validarNome, validarSobrenome } from '../utils/saudacao.js'
 
 export function useAuth() {
   const [user, setUser] = useState(null)
   const [carregando, setCarregando] = useState(true)
+  const [recuperacao, setRecuperacao] = useState(() => estadoRecuperacao())
+
+  useEffect(() => assinarRecuperacao(setRecuperacao), [])
 
   useEffect(() => {
     if (!supabaseConfigurado || !supabase) {
@@ -78,11 +86,41 @@ export function useAuth() {
     return data?.user || null
   }
 
+  async function pedirRecuperacao(email) {
+    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+      redirectTo: `${window.location.origin}/redefinir-senha`,
+    })
+    if (error) {
+      const falha = new Error(error.message || 'Não foi possível enviar o link agora.')
+      falha.status = error.status
+      throw falha
+    }
+  }
+
+  async function redefinirSenha(senha) {
+    const { data, error } = await supabase.auth.updateUser({ password: senha })
+    if (error) throw error
+    limparRecuperacao()
+    if (data?.user) setUser(data.user)
+    return data?.user || null
+  }
+
   async function sair() {
     if (!supabase) return
+    limparRecuperacao()
     await supabase.auth.signOut()
     setUser(null)
   }
 
-  return { user, carregando, entrar, cadastrar, atualizarNome, sair }
+  return {
+    user,
+    carregando,
+    recuperacao,
+    entrar,
+    cadastrar,
+    atualizarNome,
+    pedirRecuperacao,
+    redefinirSenha,
+    sair,
+  }
 }

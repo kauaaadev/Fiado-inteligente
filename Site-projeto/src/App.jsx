@@ -11,6 +11,7 @@ import ClientesPage from './pages/ClientesPage.jsx'
 import PaymentsPage from './pages/PaymentsPage.jsx'
 import RelatoriosPage from './pages/RelatoriosPage.jsx'
 import CheckoutPage from './pages/CheckoutPage.jsx'
+import RedefinirSenhaPage from './pages/RedefinirSenhaPage.jsx'
 import PrivacyPolicyPage from './pages/PrivacyPolicyPage.jsx'
 import LgpdPage from './pages/LgpdPage.jsx'
 import TermsPage from './pages/TermsPage.jsx'
@@ -23,6 +24,8 @@ import { useToast } from './hooks/useToast.js'
 import { supabaseConfigurado } from './services/supabase.js'
 import { registrarConsentimento, limparCacheLocal } from './services/lgpdService.js'
 import { comPreview } from './utils/rotas.js'
+import { MENSAGEM_RECUPERACAO_NEUTRA, segundosDeEspera } from './utils/recuperacaoSenha.js'
+import { limparRecuperacao } from './services/recuperacaoSenha.js'
 
 function previewAtivo() {
   if (!import.meta.env.DEV) return false
@@ -38,6 +41,8 @@ function App() {
   const [authCarregando, setAuthCarregando] = useState(false)
   const [authErro, setAuthErro] = useState('')
   const [authAviso, setAuthAviso] = useState('')
+  const [esperaRecuperacao, setEsperaRecuperacao] = useState(0)
+  const [pedirNovoLink, setPedirNovoLink] = useState(false)
 
   useEffect(() => {
     if (!preview) return undefined
@@ -68,6 +73,12 @@ function App() {
   const rotaLegal = ['/privacidade', '/lgpd', '/termos', '/reembolso'].includes(location.pathname)
 
   useEffect(() => {
+    if (esperaRecuperacao <= 0) return undefined
+    const timer = window.setTimeout(() => setEsperaRecuperacao((atual) => Math.max(0, atual - 1)), 1000)
+    return () => window.clearTimeout(timer)
+  }, [esperaRecuperacao])
+
+  useEffect(() => {
     const titulos = {
       '/': 'Dívidas',
       '/clientes': 'Clientes',
@@ -78,6 +89,7 @@ function App() {
       '/lgpd': 'Portal LGPD',
       '/termos': 'Termos de Uso',
       '/reembolso': 'Política de Reembolso',
+      '/redefinir-senha': 'Redefinir senha',
     }
     const pagina = titulos[location.pathname]
     document.title = pagina ? `${pagina} · Fiado Inteligente` : 'Fiado Inteligente'
@@ -130,13 +142,62 @@ function App() {
     conteudo = paginasLegais
   } else if (!preview && !supabaseConfigurado) {
     conteudo = <ConfiguracaoPendente />
-  } else if (!user) {
+  } else if (!preview && (auth.recuperacao || location.pathname === '/redefinir-senha') && !pedirNovoLink) {
+    conteudo = (
+      <RedefinirSenhaPage
+        preview={preview}
+        estado={auth.recuperacao || (location.pathname === '/redefinir-senha' ? '' : '')}
+        carregando={authCarregando}
+        erro={authErro}
+        onPedirOutro={() => {
+          limparRecuperacao()
+          setPedirNovoLink(true)
+          setAuthErro('')
+          setAuthAviso('')
+        }}
+        onSalvar={async (senha) => {
+          setAuthCarregando(true)
+          setAuthErro('')
+          try {
+            await auth.redefinirSenha(senha)
+            window.history.replaceState({}, '', '/')
+            toast.mostrar('Senha atualizada. Você já pode usar o sistema.', 'sucesso')
+          } catch (error) {
+            setAuthErro(traduzirErroAuth(error.message))
+          } finally {
+            setAuthCarregando(false)
+          }
+        }}
+      />
+    )
+  } else if (!user || pedirNovoLink) {
     conteudo = (
       <Login
         preview={preview}
+        modoInicial={pedirNovoLink ? 'recuperar' : 'entrar'}
         carregando={authCarregando}
         erro={authErro}
         aviso={authAviso}
+        esperaRecuperacao={esperaRecuperacao}
+        onRecuperar={async (email) => {
+          setAuthCarregando(true)
+          setAuthErro('')
+          setAuthAviso('')
+          try {
+            await auth.pedirRecuperacao(email)
+            setAuthAviso(MENSAGEM_RECUPERACAO_NEUTRA)
+          } catch (error) {
+            const espera = error.status === 429 ? (segundosDeEspera(error.message) || 60) : segundosDeEspera(error.message)
+            if (espera > 0) {
+              setEsperaRecuperacao(espera)
+              setAuthErro(`Muitos pedidos de link. Aguarde ${espera} segundos para enviar de novo.`)
+            } else {
+              setAuthErro(traduzirErroAuth(error.message))
+            }
+          } finally {
+            setAuthCarregando(false)
+          }
+        }}
         onEntrar={async (email, senha) => {
           setAuthCarregando(true)
           setAuthErro('')

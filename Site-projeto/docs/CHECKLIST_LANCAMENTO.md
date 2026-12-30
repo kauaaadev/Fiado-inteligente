@@ -86,9 +86,16 @@ Depois de mudar variável do Vite, gere um novo deploy. O `vercel.json` já devo
 Em **Authentication > URL Configuration**:
 
 - Site URL: `https://fiado-inteligente.vercel.app`
-- Redirect URLs: `https://fiado-inteligente.vercel.app` e, se for testar no computador, `http://localhost:5173`
+- Redirect URLs:
+  - `https://fiado-inteligente.vercel.app`
+  - `https://fiado-inteligente.vercel.app/redefinir-senha`
+  - `http://localhost:5173`
+  - `http://localhost:5173/redefinir-senha`
+  - `http://localhost:8080/redefinir-senha`
 
 Deixe login por e-mail e senha habilitado.
+
+A recuperação de senha usa o e-mail nativo do Supabase Auth. Em produção, configure um SMTP próprio em **Authentication > SMTP Settings**. O envio padrão do Supabase é limitado e não serve para a loja em uso real. O link do e-mail precisa cair em `/redefinir-senha`. Sem essas Redirect URLs, o Supabase recusa o retorno.
 
 ## 8. Roteiro de teste
 
@@ -112,6 +119,6 @@ Deixe login por e-mail e senha habilitado.
 - Rodar o `0005` e o `0006`
 - Gravar os três segredos
 - Republicar as quatro funções, principalmente `mp-cancel-subscription`
-- Configurar o webhook de produção e o Site URL
+- Configurar o webhook de produção, o Site URL, as Redirect URLs de `/redefinir-senha` e o SMTP próprio
 - Conferir as variáveis da Vercel e fazer o deploy do frontend
 - Testar o fluxo com as credenciais `APP_USR-`

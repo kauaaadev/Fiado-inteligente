@@ -7,12 +7,12 @@ import { temErros, validarEmail, validarSenha } from '../../utils/validacao.js'
 import { validarNome, validarSobrenome } from '../../utils/saudacao.js'
 import { comPreview } from '../../utils/rotas.js'
 
-function Login({ onEntrar, onCadastrar, carregando, erro, aviso, preview = false }) {
+function Login({ onEntrar, onCadastrar, onRecuperar, carregando, erro, aviso, esperaRecuperacao = 0, modoInicial = 'entrar', preview = false }) {
   const [nome, setNome] = useState('')
   const [sobrenome, setSobrenome] = useState('')
   const [email, setEmail] = useState('')
   const [senha, setSenha] = useState('')
-  const [modo, setModo] = useState('entrar')
+  const [modo, setModo] = useState(modoInicial)
   const [aceitouTermos, setAceitouTermos] = useState(false)
   const [erros, setErros] = useState({})
 
@@ -29,10 +29,17 @@ function Login({ onEntrar, onCadastrar, carregando, erro, aviso, preview = false
         proximos.termos = 'Para criar a conta, aceite os Termos de Uso e a Política de Privacidade.'
       }
     }
+    if (modo === 'recuperar') {
+      setErros({ email: validarEmail(email) })
+      if (validarEmail(email)) return
+      await onRecuperar(email)
+      return
+    }
     setErros(proximos)
     if (temErros(proximos)) return
 
     if (modo === 'entrar') await onEntrar(email, senha)
+    else if (modo === 'recuperar') await onRecuperar(email)
     else await onCadastrar(email, senha, nome, sobrenome)
   }
 
@@ -62,11 +69,13 @@ function Login({ onEntrar, onCadastrar, carregando, erro, aviso, preview = false
         <div className="login-tema">
           <ThemeToggle />
         </div>
-        <h2>{modo === 'entrar' ? 'Entrar na loja' : 'Criar conta'}</h2>
+        <h2>{modo === 'entrar' ? 'Entrar na loja' : modo === 'recuperar' ? 'Esqueci minha senha' : 'Criar conta'}</h2>
         <p className="login-ajuda">
           {modo === 'entrar'
             ? 'Use o e-mail e a senha cadastrados.'
-            : 'Crie sua conta para começar a anotar o fiado.'}
+            : modo === 'recuperar'
+              ? 'Informe o e-mail da conta. Se ele estiver cadastrado, enviamos um link para criar uma senha nova.'
+              : 'Crie sua conta para começar a anotar o fiado.'}
         </p>
 
         <form onSubmit={enviar} noValidate>
@@ -107,17 +116,19 @@ function Login({ onEntrar, onCadastrar, carregando, erro, aviso, preview = false
               onChange={(event) => setEmail(event.target.value)}
             />
           </Campo>
-          <Campo id="senha" label="Senha" erro={erros.senha} dica="Mínimo de 6 caracteres.">
-            <input
-              id="senha"
-              type="password"
-              autoComplete={modo === 'entrar' ? 'current-password' : 'new-password'}
-              placeholder="Sua senha"
-              maxLength={72}
-              value={senha}
-              onChange={(event) => setSenha(event.target.value)}
-            />
-          </Campo>
+          {modo === 'recuperar' ? null : (
+            <Campo id="senha" label="Senha" erro={erros.senha} dica="Mínimo de 6 caracteres.">
+              <input
+                id="senha"
+                type="password"
+                autoComplete={modo === 'entrar' ? 'current-password' : 'new-password'}
+                placeholder="Sua senha"
+                maxLength={72}
+                value={senha}
+                onChange={(event) => setSenha(event.target.value)}
+              />
+            </Campo>
+          )}
 
           {modo === 'cadastrar' ? (
             <label className={`consentimento-lgpd ${erros.termos ? 'campo-erro' : ''}`}>
@@ -138,10 +149,35 @@ function Login({ onEntrar, onCadastrar, carregando, erro, aviso, preview = false
           {erro ? <p className="alerta-erro">{erro}</p> : null}
           {aviso ? <p className="alerta-ok">{aviso}</p> : null}
 
-          <button type="submit" className="botao botao-primario botao-bloco" disabled={carregando}>
-            {carregando ? 'Aguarde...' : modo === 'entrar' ? 'Entrar' : 'Criar conta'}
+          <button
+            type="submit"
+            className="botao botao-primario botao-bloco"
+            disabled={carregando || (modo === 'recuperar' && esperaRecuperacao > 0)}
+          >
+            {carregando
+              ? 'Aguarde...'
+              : modo === 'recuperar' && esperaRecuperacao > 0
+                ? `Aguarde ${esperaRecuperacao}s`
+                : modo === 'entrar'
+                  ? 'Entrar'
+                  : modo === 'recuperar'
+                    ? 'Enviar link'
+                    : 'Criar conta'}
           </button>
         </form>
+
+        {modo === 'entrar' ? (
+          <button
+            type="button"
+            className="botao-link"
+            onClick={() => {
+              setModo('recuperar')
+              setErros({})
+            }}
+          >
+            Esqueci minha senha
+          </button>
+        ) : null}
 
         <button
           type="button"

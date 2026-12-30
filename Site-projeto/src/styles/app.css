@@ -638,6 +638,18 @@
   margin-top: 0;
 }
 
+.campo-senha {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+}
+
+.campo-senha .botao {
+  min-height: 44px;
+  min-width: 44px;
+}
+
 .tela-carregando {
   min-height: calc(100svh - var(--safe-top) - var(--safe-bottom));
   min-height: calc(100dvh - var(--safe-top) - var(--safe-bottom));

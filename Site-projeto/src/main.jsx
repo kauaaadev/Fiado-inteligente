@@ -5,6 +5,7 @@ import './styles/global.css'
 import './styles/app.css'
 import './styles/relatorios.css'
 import './styles/checkout.css'
+import './services/recuperacaoSenha.js'
 import App from './App.jsx'
 import ErrorBoundary from './components/ui/ErrorBoundary.jsx'
 
