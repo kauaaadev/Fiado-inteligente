@@ -172,7 +172,7 @@ export function montarCsvRelatorio(relatorio) {
   if (relatorio.recebidoSemData > 0) {
     linhas.push([])
     linhas.push([
-      'Abatimentos sem data',
+      'Recebido em partes',
       'Não entram no gráfico mensal porque o pagamento parcial não grava pago_em',
       '',
       formatarMoeda(relatorio.recebidoSemData),

@@ -129,11 +129,11 @@ function RelatoriosPage({ fiado, billing, preview }) {
       ) : null}
 
       <p className="relatorio-nota">
-        As vendas usam a data da dívida. Os recebimentos usam a data em que a dívida foi quitada.
-        Abatimento parcial sem essa data não entra no mês do gráfico e aparece separado, sem data inventada.
+        As vendas entram no mês em que a dívida foi feita. O que você recebeu entra no mês em que a dívida foi quitada.
+        Pagamento parcial sem a data da quitação aparece no total, mas não entra no gráfico do mês.
         {relatorio.recebidoSemData > 0
-          ? ` Há ${formatarMoeda(relatorio.recebidoSemData)} abatidos sem data de recebimento.`
-          : ' Neste momento não há abatimento parcial sem data.'}
+          ? ` Há ${formatarMoeda(relatorio.recebidoSemData)} recebidos em partes, ainda sem a data da quitação.`
+          : ' Neste momento não há pagamento parcial sem data.'}
       </p>
 
       <section className="kpis relatorio-kpis">
@@ -148,9 +148,9 @@ function RelatoriosPage({ fiado, billing, preview }) {
           <small>Somente quitações com data de recebimento</small>
         </article>
         <article className="kpi">
-          <span>Abatido sem data</span>
+          <span>Recebido em partes</span>
           <strong>{formatarMoeda(relatorio.recebidoSemData)}</strong>
-          <small>Parcial sem data de recebimento</small>
+          <small>Pagamento parcial ainda sem a data da quitação</small>
         </article>
       </section>
 

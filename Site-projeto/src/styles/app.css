@@ -1410,11 +1410,13 @@
 
   .abas {
     width: 100%;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    flex-wrap: nowrap;
   }
 
   .aba {
-    flex: 1 1 30%;
+    flex: none;
     justify-content: center;
     min-width: 0;
   }

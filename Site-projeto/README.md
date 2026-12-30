@@ -117,7 +117,9 @@ No SQL Editor do Supabase:
 3. Depois, rode `supabase/migrations/0003_lgpd_and_security.sql`.
 4. Depois, rode `supabase/migrations/0004_lock_subscriptions.sql`.
 5. Depois, rode `supabase/migrations/0005_launch_hardening.sql`.
-6. Por último, rode `supabase/migrations/0006_cliente_dividas_cascade.sql`.
+6. Depois, rode `supabase/migrations/0006_cliente_dividas_cascade.sql`.
+7. Depois, rode `supabase/migrations/0007_upgrade_loja_pro.sql`.
+8. Por último, rode `supabase/migrations/0008_checkout_lock.sql`.
 
 O arquivo `0002_complete_mvp.sql` é idempotente: pode ser executado de novo com segurança. Ele cria as tabelas `clientes`, `assinaturas` e `faturas`, adiciona as colunas novas em `dividas` (`status`, `valor_pago`, `pago_em`, `observacao`, `telefone`, `cliente_id`) e os campos da assinatura (`plan`, `status`, `trial_started_at`, `trial_ends_at`, `next_billing_date`, `payment_method_type`, `payment_method_label`, `payment_method_configured`, `auto_renew`, `store_name`). Também aplica as regras de segurança (RLS).
 

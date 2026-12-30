@@ -194,7 +194,7 @@ function App() {
           <Route path="/" element={<DividasPage fiado={fiado} billing={billing} toast={toast} preview={preview} />} />
           <Route path="/clientes" element={<ClientesPage fiado={fiado} billing={billing} toast={toast} preview={preview} />} />
           <Route path="/relatorios" element={<RelatoriosPage fiado={fiado} billing={billing} preview={preview} />} />
-          <Route path="/checkout" element={<CheckoutPage billing={billing} preview={preview} />} />
+          <Route path="/checkout" element={<CheckoutPage billing={billing} user={user} preview={preview} />} />
           <Route
             path="/pagamentos"
             element={<PaymentsPage fiado={fiado} billing={billing} toast={toast} preview={preview} />}

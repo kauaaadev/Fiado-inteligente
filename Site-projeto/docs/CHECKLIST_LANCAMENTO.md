@@ -19,6 +19,7 @@ No SQL Editor, rode nesta ordem, se ainda não rodou:
 5. `supabase/migrations/0005_launch_hardening.sql`
 6. `supabase/migrations/0006_cliente_dividas_cascade.sql`
 7. `supabase/migrations/0007_upgrade_loja_pro.sql`
+8. `supabase/migrations/0008_checkout_lock.sql`
 
 O `0005` é idempotente. Ele grava `trial_used_at`, impede fatura duplicada, reaplica a trava de escrita em `assinaturas` e `faturas` e passa os limites do Grátis (15 clientes e 30 dívidas em aberto) para o banco. Quem já passou do limite continua editando e quitando o que existe.
 
