@@ -60,7 +60,8 @@ function PrivacyPolicyPage() {
       <p>
         Não vendemos dados da loja. O WhatsApp só é aberto quando a loja clica em cobrar, e a mensagem
         sai no aplicativo da própria loja. Provedores de pagamento, quando ligados, recebem só o
-        necessário para a assinatura. Não gravamos número completo de cartão nem CVV. No plano Grátis,
+        necessário para a assinatura. O cartão é capturado pelos campos seguros do Mercado Pago.
+        Não gravamos número completo de cartão nem CVV. No plano Grátis,
         o Google AdSense pode receber dados técnicos do navegador para exibir anúncios, conforme a
         escolha de cookies. Planos VIP e Loja Pro não carregam anúncios.
       </p>

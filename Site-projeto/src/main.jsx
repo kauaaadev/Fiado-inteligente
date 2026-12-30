@@ -4,6 +4,7 @@ import { BrowserRouter } from 'react-router-dom'
 import './styles/global.css'
 import './styles/app.css'
 import './styles/relatorios.css'
+import './styles/checkout.css'
 import App from './App.jsx'
 import ErrorBoundary from './components/ui/ErrorBoundary.jsx'
 

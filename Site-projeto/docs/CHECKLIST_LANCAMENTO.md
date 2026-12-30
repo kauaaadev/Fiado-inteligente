@@ -18,6 +18,7 @@ No SQL Editor, rode nesta ordem, se ainda não rodou:
 4. `supabase/migrations/0004_lock_subscriptions.sql`
 5. `supabase/migrations/0005_launch_hardening.sql`
 6. `supabase/migrations/0006_cliente_dividas_cascade.sql`
+7. `supabase/migrations/0007_upgrade_loja_pro.sql`
 
 O `0005` é idempotente. Ele grava `trial_used_at`, impede fatura duplicada, reaplica a trava de escrita em `assinaturas` e `faturas` e passa os limites do Grátis (15 clientes e 30 dívidas em aberto) para o banco. Quem já passou do limite continua editando e quitando o que existe.
 
@@ -46,6 +47,8 @@ supabase functions deploy mp-create-subscription --project-ref oiajrxaececmgwvzt
 supabase functions deploy mp-cancel-subscription --project-ref oiajrxaececmgwvzteoc
 supabase functions deploy mp-webhook --no-verify-jwt --project-ref oiajrxaececmgwvzteoc
 supabase functions deploy delete-account --project-ref oiajrxaececmgwvzteoc
+supabase functions deploy mp-upgrade-subscription --project-ref oiajrxaececmgwvzteoc
+supabase functions deploy mp-authorize-subscription --project-ref oiajrxaececmgwvzteoc
 ```
 
 O webhook precisa de `--no-verify-jwt`, porque o Mercado Pago não envia o JWT do usuário. A autenticidade do aviso é conferida pelo `x-signature`.
@@ -90,16 +93,17 @@ Deixe login por e-mail e senha habilitado.
 
 1. Abra o site, crie uma conta e confirme o e-mail se o Supabase pedir.
 2. No Grátis, cadastre cliente e dívida. Confira o limite de 15 clientes e 30 dívidas em aberto.
-3. Em **Pagamentos**, escolha VIP mensal. O checkout deve abrir no Mercado Pago, sem pedir cartão no Fiado Inteligente.
-4. Conclua o checkout com a conta de teste ou com um pagamento real de valor baixo, conforme o combinado.
-5. Volte para `/pagamentos?mp=retorno`. O plano deve atualizar sozinho em alguns segundos, sem reiniciar os 30 dias a cada aviso.
-6. Abra de novo o checkout do mesmo plano. O sistema deve reaproveitar o checkout pendente ou recusar se a assinatura já estiver ativa.
-7. Cancele a renovação na própria página, com a confirmação. No teste, o VIP segue até o fim dos 30 dias.
-8. Tente assinar de novo depois de já ter usado o teste. O novo checkout não deve oferecer outros 30 dias grátis.
-9. Abra o checkout e abandone o Mercado Pago. O banner deve pedir para terminar o cartão ou voltar ao Grátis. **Voltar ao Grátis** cancela a tentativa e não consome o teste.
-10. Em **Clientes**, exclua um cliente de teste. A confirmação avisa que as dívidas também saem. No Grátis, a vaga do limite de 15 volta a aparecer.
-11. No portal LGPD, exporte o JSON e só exclua uma conta de teste. A exclusão deve cancelar a assinatura no Mercado Pago antes de apagar a conta.
-12. No painel do Mercado Pago, confira se os webhooks de produção chegaram com HTTP 200.
+3. A Public Key fica em **Suas integrações > a aplicação > Credenciais de produção > Public Key**. Coloque em `VITE_MP_PUBLIC_KEY` na Vercel e gere um novo deploy. Sem essa chave, o checkout continua no site do Mercado Pago.
+4. Com a chave, em **Pagamentos**, escolha VIP mensal. O cartão deve ser digitado nos campos seguros do Mercado Pago dentro do site. O número e o CVV não podem aparecer em log nem no banco.
+5. Conclua o checkout com a conta de teste ou com um pagamento real de valor baixo, conforme o combinado.
+6. Volte para `/pagamentos`. O plano deve atualizar, sem reiniciar os 30 dias a cada aviso.
+7. Abra de novo o checkout do mesmo plano. O sistema deve recusar se a assinatura já estiver ativa.
+8. Cancele a renovação na própria página, com a confirmação. No teste, o VIP segue até o fim dos 30 dias.
+9. Tente assinar de novo depois de já ter usado o teste. O novo checkout não deve oferecer outros 30 dias grátis.
+10. No checkout do Mercado Pago, abandone a tentativa. O banner deve pedir para terminar o cartão ou voltar ao Grátis. **Voltar ao Grátis** cancela a tentativa e não consome o teste.
+11. Em **Clientes**, exclua um cliente de teste. A confirmação avisa que as dívidas também saem. No Grátis, a vaga do limite de 15 volta a aparecer.
+12. No portal LGPD, exporte o JSON e só exclua uma conta de teste. A exclusão deve cancelar a assinatura no Mercado Pago antes de apagar a conta.
+13. No painel do Mercado Pago, confira se os webhooks de produção chegaram com HTTP 200. A cobrança `Recurring payment validation` não deve criar fatura nem mudar o plano.
 
 ## 9. O que ainda depende de você
 

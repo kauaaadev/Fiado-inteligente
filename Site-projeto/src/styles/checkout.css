@@ -1,0 +1,89 @@
+.checkout-pagina {
+  display: grid;
+  gap: 16px;
+}
+
+.checkout-grade {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 16px;
+}
+
+.checkout-resumo-card,
+.checkout-formulario,
+.checkout-sucesso {
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 20px;
+}
+
+.checkout-resumo-card {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+
+.checkout-resumo-card h2,
+.checkout-sucesso h1,
+.checkout-pagina h1 {
+  margin: 0;
+}
+
+.checkout-resumo-card strong {
+  font-size: 1.8rem;
+}
+
+.checkout-resumo-card span,
+.checkout-resumo-card p,
+.checkout-aviso,
+.checkout-sucesso p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.checkout-formulario {
+  display: grid;
+  gap: 4px;
+}
+
+.campo-seguro {
+  min-height: 44px;
+  border: 1px solid var(--line);
+  background: var(--input-bg);
+  border-radius: 12px;
+  padding: 10px 12px;
+  color: var(--muted);
+}
+
+.campo-seguro iframe {
+  width: 100%;
+  min-height: 24px;
+}
+
+.checkout-aceite {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  min-height: 44px;
+  margin: 8px 0;
+}
+
+.checkout-aceite input {
+  width: 22px;
+  height: 22px;
+  margin-top: 4px;
+}
+
+.checkout-formulario .botao {
+  width: 100%;
+  margin-top: 8px;
+}
+
+@media (max-width: 820px) {
+  .checkout-grade {
+    grid-template-columns: 1fr;
+  }
+}

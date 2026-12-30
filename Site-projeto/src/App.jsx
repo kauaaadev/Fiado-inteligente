@@ -10,6 +10,7 @@ import DividasPage from './pages/DividasPage.jsx'
 import ClientesPage from './pages/ClientesPage.jsx'
 import PaymentsPage from './pages/PaymentsPage.jsx'
 import RelatoriosPage from './pages/RelatoriosPage.jsx'
+import CheckoutPage from './pages/CheckoutPage.jsx'
 import PrivacyPolicyPage from './pages/PrivacyPolicyPage.jsx'
 import LgpdPage from './pages/LgpdPage.jsx'
 import TermsPage from './pages/TermsPage.jsx'
@@ -71,6 +72,7 @@ function App() {
       '/': 'Dívidas',
       '/clientes': 'Clientes',
       '/relatorios': 'Relatórios',
+      '/checkout': 'Checkout',
       '/pagamentos': 'Pagamentos',
       '/privacidade': 'Política de Privacidade',
       '/lgpd': 'Portal LGPD',
@@ -192,6 +194,7 @@ function App() {
           <Route path="/" element={<DividasPage fiado={fiado} billing={billing} toast={toast} preview={preview} />} />
           <Route path="/clientes" element={<ClientesPage fiado={fiado} billing={billing} toast={toast} preview={preview} />} />
           <Route path="/relatorios" element={<RelatoriosPage fiado={fiado} billing={billing} preview={preview} />} />
+          <Route path="/checkout" element={<CheckoutPage billing={billing} preview={preview} />} />
           <Route
             path="/pagamentos"
             element={<PaymentsPage fiado={fiado} billing={billing} toast={toast} preview={preview} />}

@@ -4,6 +4,9 @@ function mensagemNaoPublicada(nome) {
   if (nome === 'delete-account') {
     return 'A exclusão completa da conta ainda não foi publicada no Supabase. Publique a função delete-account e tente de novo.'
   }
+  if (nome === 'mp-authorize-subscription') {
+    return 'A assinatura com cartão no site ainda não foi publicada no Supabase. Publique a função mp-authorize-subscription e tente de novo.'
+  }
   if (nome === 'mp-cancel-subscription') {
     return 'O cancelamento da renovação ainda não foi publicado no Supabase. Publique a função mp-cancel-subscription e tente de novo.'
   }

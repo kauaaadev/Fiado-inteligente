@@ -2,7 +2,7 @@ const PERGUNTAS = [
   {
     pergunta: 'O Fiado Inteligente guarda o cartão da loja?',
     resposta:
-      'Não. O cartão é configurado no checkout do Mercado Pago, Stripe ou Asaas. Guardamos só o tipo e um rótulo mascarado, nunca o número completo nem o CVV.',
+      'Não. Com a chave pública, o cartão é digitado nos campos seguros do Mercado Pago dentro do site. Sem essa chave, o cartão é informado no checkout do Mercado Pago. O número completo e o CVV não passam pelo nosso servidor.',
   },
   {
     pergunta: 'Como funciona o teste de 30 dias do Plano VIP?',

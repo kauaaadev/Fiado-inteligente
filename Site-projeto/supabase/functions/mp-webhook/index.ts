@@ -3,6 +3,7 @@ import { respostaCors, respostaOptions } from '../_shared/cors.ts'
 import { avisoDePreapprovalAntigo, decidirEstadoAssinatura, planoDaAssinatura } from '../_shared/cobranca.ts'
 import { buscarMercadoPago } from '../_shared/mercadoPago.ts'
 import { concluirUpgradeSeAutorizado } from '../_shared/upgradeWebhook.ts'
+import { pagamentoDeValidacao } from '../_shared/checkoutTransparente.ts'
 import { classificarTopico, dataIdDaQuery, validarAssinaturaWebhook } from '../_shared/webhook.ts'
 
 function texto(valor: unknown) {
@@ -78,6 +79,10 @@ Deno.serve(async (req) => {
       if (preapprovalId) preapproval = await buscarMercadoPago(`/preapproval/${preapprovalId}`, mpToken)
     } else {
       preapproval = await buscarMercadoPago(`/preapproval/${dataId}`, mpToken)
+    }
+
+    if (pagamentoDeValidacao(pagamento)) {
+      return respostaCors(req, { ok: true, ignorado: true, validacao: true })
     }
 
     const referencia = texto(

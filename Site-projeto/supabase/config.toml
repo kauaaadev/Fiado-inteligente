@@ -10,6 +10,9 @@ verify_jwt = true
 [functions.mp-upgrade-subscription]
 verify_jwt = true
 
+[functions.mp-authorize-subscription]
+verify_jwt = true
+
 [functions.mp-webhook]
 verify_jwt = false
 

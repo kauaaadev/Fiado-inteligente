@@ -7,6 +7,7 @@ services:
         VITE_SUPABASE_ANON_KEY: ${VITE_SUPABASE_ANON_KEY}
         VITE_ADSENSE_CLIENT_ID: ${VITE_ADSENSE_CLIENT_ID}
         VITE_ADSENSE_SLOT_MAIN: ${VITE_ADSENSE_SLOT_MAIN}
+        VITE_MP_PUBLIC_KEY: ${VITE_MP_PUBLIC_KEY}
     ports:
       - "8080:80"
     restart: unless-stopped

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import Banner from '../components/ui/Banner.jsx'
 import Skeleton from '../components/ui/Skeleton.jsx'
 import ConfirmModal from '../components/ui/ConfirmModal.jsx'
@@ -29,6 +29,8 @@ function PaymentsPage({ fiado, billing, toast, preview }) {
   const [voltandoGratis, setVoltandoGratis] = useState(false)
   const [upgradeAberto, setUpgradeAberto] = useState(false)
   const [upgradeOcupado, setUpgradeOcupado] = useState(false)
+  const navigate = useNavigate()
+  const checkoutNoSite = Boolean(import.meta.env.VITE_MP_PUBLIC_KEY)
   const [searchParams, setSearchParams] = useSearchParams()
   const recarregarAssinatura = useRef(billing.recarregar)
   const mostrarToast = useRef(toast.mostrar)
@@ -296,7 +298,10 @@ function PaymentsPage({ fiado, billing, toast, preview }) {
           <div className="planos-cabecalho">
             <div>
               <h2>Escolha o plano da loja</h2>
-              <p>O plano Grátis não tem mensalidade. O VIP e o Loja Pro começam com 30 dias de teste.</p>
+              <p>
+            O plano Grátis não tem mensalidade. O VIP e o Loja Pro começam com 30 dias de teste.
+            {checkoutNoSite ? ' O cartão pode ser informado nesta página, nos campos seguros do Mercado Pago.' : ' Sem a chave pública, o cartão é informado no checkout do Mercado Pago.'}
+          </p>
             </div>
             <CicloToggle ciclo={ciclo} onChange={setCiclo} />
           </div>
@@ -318,9 +323,8 @@ function PaymentsPage({ fiado, billing, toast, preview }) {
                     setUpgradeAberto(true)
                     return
                   }
-                  if (preview) {
-                    setModoTrial('ativar')
-                    setPlanoTrial(escolhido)
+                  if (preview || checkoutNoSite) {
+                    navigate(comPreview(`/checkout?plano=${escolhido.id}&ciclo=${ciclo}`, preview))
                     return
                   }
                   abrirCheckout(escolhido.id)
@@ -371,13 +375,11 @@ function PaymentsPage({ fiado, billing, toast, preview }) {
           setUpgradeOcupado(true)
           try {
             if (preview) {
-              await billing.salvarUpgradePreview({
-                upgrade_preapproval_id: 'preview-upgrade',
-                upgrade_checkout_url: '',
-                upgrade_ciclo: ciclo,
-              })
-              toast.mostrar('No preview, a troca fica pendente e o VIP continua até você confirmar o Loja Pro.', 'sucesso')
-              setUpgradeAberto(false)
+              navigate(comPreview(`/checkout?plano=loja_pro&ciclo=${ciclo}`, true))
+              return
+            }
+            if (checkoutNoSite) {
+              navigate(comPreview(`/checkout?plano=loja_pro&ciclo=${ciclo}`, preview))
               return
             }
             const checkout = await iniciarUpgradeLojaPro(ciclo)

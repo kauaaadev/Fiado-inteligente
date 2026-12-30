@@ -48,8 +48,9 @@ function TermsPage({ preview = false }) {
 
       <h2>Pagamentos</h2>
       <p>
-        Valores aparecem em reais. O checkout, quando ligado, acontece no Mercado Pago, Stripe ou Asaas.
-        O Fiado Inteligente não pede número completo de cartão nem CVV nesta aplicação.
+        Valores aparecem em reais. O cartão pode ser informado nos campos seguros do Mercado Pago
+        dentro do site, ou no checkout do Mercado Pago quando a chave pública ainda não estiver configurada.
+        O número completo e o CVV não passam pelo servidor do Fiado Inteligente.
       </p>
 
       <h2>Encerramento</h2>
