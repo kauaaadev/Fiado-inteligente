@@ -4,7 +4,7 @@
 // whatsappSuporte fica só aqui, no formato internacional sem sinais.
 
 export const DADOS_EMPRESA = {
-  razaoSocial: '[PREENCHER: razão social]',
+  razaoSocial: '[Kaua Pereira da Silva]',
   documento: '[14637117437]',
   endereco: '[Rua da concordia, Número: 25, Bairro: centro, Cidade: Pedras de Fogo, Cep: 58328000]',
   emailPrivacidade: '[fiadointeligente@gmail.com]',
