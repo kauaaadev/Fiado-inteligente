@@ -20,8 +20,11 @@ No SQL Editor, rode nesta ordem, se ainda não rodou:
 6. `supabase/migrations/0006_cliente_dividas_cascade.sql`
 7. `supabase/migrations/0007_upgrade_loja_pro.sql`
 8. `supabase/migrations/0008_checkout_lock.sql`
+9. `supabase/migrations/0009_pagamentos.sql`
 
 O `0005` é idempotente. Ele grava `trial_used_at`, impede fatura duplicada, reaplica a trava de escrita em `assinaturas` e `faturas` e passa os limites do Grátis (15 clientes e 30 dívidas em aberto) para o banco. Quem já passou do limite continua editando e quitando o que existe.
+
+O `0009` também é idempotente. Ele cria a tabela `pagamentos` com RLS por `user_id = auth.uid()`, adiciona o vencimento opcional da dívida e copia o valor já recebido das dívidas antigas para um pagamento só. Sem esse arquivo, o histórico continua agrupado e o vencimento não é gravado.
 
 O `0006` também é idempotente. Ele troca a chave de `dividas.cliente_id` para `ON DELETE CASCADE`. Excluir o cliente apaga as dívidas ligadas a ele. O aplicativo também apaga essas dívidas antes, sempre filtrando pelo `user_id` do dono. O trigger de limite do `0005` conta os clientes que restam, então a exclusão libera vaga no Grátis.
 

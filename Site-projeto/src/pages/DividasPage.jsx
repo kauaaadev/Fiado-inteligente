@@ -14,7 +14,7 @@ import { calcularKpis, contarPorStatus, filtrarDividas, saldoAberto } from '../u
 import { formatarDataPagamento, formatarMoeda, parseValorMonetario } from '../utils/format.js'
 import { montarLinkWhatsApp } from '../utils/whatsapp.js'
 import { planoEfetivo, usoDoLimite } from '../utils/planos.js'
-import { baixarCsvDividas, dividaAtrasada, linhaDoTempo, resumoMensal } from '../utils/relatorio.js'
+import { baixarCsvDividas, dividaAtrasada, linhaDoTempo, resumoFinanceiroVip } from '../utils/relatorio.js'
 
 function DividasPage({ fiado, billing, toast, preview }) {
   const [busca, setBusca] = useState('')
@@ -38,8 +38,14 @@ function DividasPage({ fiado, billing, toast, preview }) {
     fiado.dividas.filter((divida) => saldoAberto(divida) > 0).length,
     plano.limites.dividasAbertas,
   )
-  const mensal = useMemo(() => resumoMensal(fiado.dividas), [fiado.dividas])
-  const historico = useMemo(() => linhaDoTempo(fiado.dividas), [fiado.dividas])
+  const resumoVip = useMemo(
+    () => resumoFinanceiroVip(fiado.dividas, fiado.pagamentos),
+    [fiado.dividas, fiado.pagamentos],
+  )
+  const historico = useMemo(
+    () => linhaDoTempo(fiado.dividas, fiado.pagamentos),
+    [fiado.dividas, fiado.pagamentos],
+  )
   const nomeLoja = beneficios.whatsappPersonalizado ? billing.assinatura.store_name : ''
 
   async function executar(acao, sucesso) {
@@ -126,14 +132,21 @@ function DividasPage({ fiado, billing, toast, preview }) {
 
       <KpiCards kpis={kpis} />
       {beneficios.resumoAvancado ? (
-        <section className="resumo-avancado">
+        <section className="resumo-avancado" aria-label="Resumo financeiro do VIP">
           <article>
-            <span>Recebido neste mês</span>
-            <strong>{formatarMoeda(mensal.recebidoMes)}</strong>
+            <span>Total a receber</span>
+            <strong>{formatarMoeda(resumoVip.totalReceber)}</strong>
+            <small>Saldo que ainda falta receber</small>
+          </article>
+          <article className="resumo-vencido">
+            <span>Total vencido</span>
+            <strong>{formatarMoeda(resumoVip.totalVencido)}</strong>
+            <small>Saldo de dívidas em atraso</small>
           </article>
           <article>
-            <span>Ainda em aberto</span>
-            <strong>{formatarMoeda(mensal.abertoMes)}</strong>
+            <span>Recebido neste mês</span>
+            <strong>{formatarMoeda(resumoVip.recebidoMes)}</strong>
+            <small>Pagamentos do mês, no dia local</small>
           </article>
         </section>
       ) : null}
@@ -247,8 +260,8 @@ function DividasPage({ fiado, billing, toast, preview }) {
           <ol>
             {historico.map((item) => (
               <li key={`hist-${item.id}`}>
-                <strong>{item.nome}</strong> pagou {formatarMoeda(item.valor_pago)} de {item.produto}
-                <span>{formatarDataPagamento(item.pago_em || item.data)}</span>
+                <strong>{item.nome}</strong> pagou {formatarMoeda(item.valor)} de {item.produto}
+                <span>{formatarDataPagamento(item.pago_em)}</span>
               </li>
             ))}
           </ol>

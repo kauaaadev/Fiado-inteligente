@@ -39,6 +39,7 @@ export function normalizarDivida(registro = {}) {
     telefone: registro.telefone || '',
     cliente_id: registro.cliente_id ?? null,
     pago_em: registro.pago_em || null,
+    vencimento: registro.vencimento || '',
   }
 }
 

@@ -235,9 +235,12 @@ function CheckoutPage({ billing, user, preview }) {
           <p>Primeira cobrança: {formatarData(primeira)}.</p>
           <p>A assinatura renova automaticamente. Cancele quando quiser em Pagamentos.</p>
           <ul className="checkout-beneficios">
-            {(plano.recursos || []).slice(0, 4).map((item) => (
-              <li key={item}>{item}</li>
-            ))}
+            {(plano.recursos || [])
+              .filter((item) => temTeste || !/30 dias/i.test(item))
+              .slice(0, 4)
+              .map((item) => (
+                <li key={item}>{item}</li>
+              ))}
           </ul>
           <p className="checkout-seguro">Pagamento seguro pelo Mercado Pago</p>
         </section>

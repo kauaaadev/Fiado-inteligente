@@ -2,6 +2,7 @@ import { dataInputParaArmazenar } from '../utils/format.js'
 import { STATUS, normalizarDivida, statusAposPagamento } from '../utils/dividas.js'
 import { supabase } from './supabase.js'
 import { erroDeColunaAusente } from './schema.js'
+import { apagarPagamentosDaDivida, registrarLinhaPagamento } from './pagamentos.js'
 
 function exigirCliente() {
   if (!supabase) {
@@ -31,8 +32,8 @@ function payloadBasico({ nome, produto, valor, data, userId }) {
   }
 }
 
-function payloadCompleto(form, userId) {
-  return {
+function payloadCompleto(form, userId, capacidades = {}) {
+  const payload = {
     ...payloadBasico({ ...form, userId }),
     telefone: form.telefone || null,
     observacao: form.observacao || null,
@@ -41,12 +42,16 @@ function payloadCompleto(form, userId) {
     valor_pago: form.valor_pago ?? 0,
     pago_em: form.pago_em ?? null,
   }
+  if (capacidades.colunaVencimento) {
+    payload.vencimento = form.vencimento ? dataInputParaArmazenar(form.vencimento) : null
+  }
+  return payload
 }
 
 export async function criarDivida(form, userId, capacidades) {
   exigirCliente()
   const payload = capacidades.colunasCompletas
-    ? payloadCompleto({ ...form, status: STATUS.ABERTO, valor_pago: 0, pago_em: null }, userId)
+    ? payloadCompleto({ ...form, status: STATUS.ABERTO, valor_pago: 0, pago_em: null }, userId, capacidades)
     : payloadBasico({ ...form, userId })
 
   const { data, error } = await supabase.from('dividas').insert(payload).select('*').single()
@@ -67,6 +72,10 @@ export async function atualizarDivida(id, form, userId, capacidades) {
         cliente_id: form.cliente_id || null,
       }
     : payloadBasico({ ...form, userId })
+
+  if (capacidades.colunasCompletas && capacidades.colunaVencimento) {
+    payload.vencimento = form.vencimento ? dataInputParaArmazenar(form.vencimento) : null
+  }
 
   delete payload.user_id
 
@@ -91,9 +100,12 @@ export async function registrarPagamento(divida, valorPagoNovo, userId, capacida
   }
 
   const valor = Number(divida.valor) || 0
+  const anterior = Number(divida.valor_pago) || 0
   const valorPago = Math.min(valor, Math.max(0, Number(valorPagoNovo) || 0))
   const status = statusAposPagamento(valor, valorPago)
-  const pagoEm = status === STATUS.PAGO ? new Date().toISOString() : null
+  const agora = new Date().toISOString()
+  const pagoEm = status === STATUS.PAGO ? agora : null
+  const delta = Math.max(0, valorPago - anterior)
 
   const { data, error } = await supabase
     .from('dividas')
@@ -108,6 +120,16 @@ export async function registrarPagamento(divida, valorPagoNovo, userId, capacida
     .single()
 
   if (error) throw error
+
+  if (delta > 0 && capacidades.tabelaPagamentos) {
+    await registrarLinhaPagamento({
+      userId,
+      dividaId: divida.id,
+      valor: delta,
+      pagoEm: agora,
+    })
+  }
+
   return normalizarDivida(data)
 }
 
@@ -136,11 +158,15 @@ export async function reabrirDivida(divida, userId, capacidades) {
     .single()
 
   if (error) throw error
+  if (capacidades.tabelaPagamentos) {
+    await apagarPagamentosDaDivida(divida.id, userId)
+  }
   return normalizarDivida(data)
 }
 
 export async function excluirDivida(id, userId) {
   exigirCliente()
+  await apagarPagamentosDaDivida(id, userId)
   const { error } = await supabase.from('dividas').delete().eq('id', id).eq('user_id', userId)
   if (error) throw error
 }

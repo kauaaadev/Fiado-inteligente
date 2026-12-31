@@ -56,6 +56,7 @@ function App() {
         setPreviewDados({
           user: modulo.usuarioExemplo,
           dividas: modulo.dividasExemplo,
+          pagamentos: modulo.pagamentosExemplo,
           clientes: modulo.clientesExemplo,
           cobranca: {
             assinatura: modulo.assinaturaExemplo,

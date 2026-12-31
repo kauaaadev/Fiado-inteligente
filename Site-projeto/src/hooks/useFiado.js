@@ -10,6 +10,7 @@ import {
   reabrirDivida,
   registrarPagamento,
 } from '../services/dividas.js'
+import { listarPagamentos } from '../services/pagamentos.js'
 import {
   atualizarCliente,
   criarCliente,
@@ -24,14 +25,17 @@ import { STATUS } from '../utils/dividas.js'
 const capacidadesIniciais = {
   colunasCompletas: false,
   tabelaClientes: false,
+  colunaVencimento: false,
+  tabelaPagamentos: false,
 }
 
 export function useFiado(user, previewDados) {
   const [dividas, setDividas] = useState(previewDados?.dividas || [])
+  const [pagamentos, setPagamentos] = useState(previewDados?.pagamentos || [])
   const [clientesSalvos, setClientesSalvos] = useState(previewDados?.clientes || [])
   const [capacidades, setCapacidades] = useState(
     previewDados
-      ? { colunasCompletas: true, tabelaClientes: true }
+      ? { colunasCompletas: true, tabelaClientes: true, colunaVencimento: true, tabelaPagamentos: true }
       : capacidadesIniciais,
   )
   const [carregando, setCarregando] = useState(!previewDados)
@@ -45,14 +49,16 @@ export function useFiado(user, previewDados) {
   const recarregar = useCallback(async () => {
     if (previewDados) {
       setDividas(previewDados.dividas)
+      setPagamentos(previewDados.pagamentos || [])
       setClientesSalvos(previewDados.clientes)
-      setCapacidades({ colunasCompletas: true, tabelaClientes: true })
+      setCapacidades({ colunasCompletas: true, tabelaClientes: true, colunaVencimento: true, tabelaPagamentos: true })
       setCarregando(false)
       return
     }
 
     if (!user) {
       setDividas([])
+      setPagamentos([])
       setClientesSalvos([])
       setCarregando(false)
       return
@@ -67,6 +73,12 @@ export function useFiado(user, previewDados) {
 
       const listaDividas = await listarDividas(user.id)
       setDividas(listaDividas)
+
+      if (caps.tabelaPagamentos) {
+        setPagamentos(await listarPagamentos(user.id))
+      } else {
+        setPagamentos([])
+      }
 
       if (caps.tabelaClientes) {
         const listaClientes = await listarClientes(user.id)
@@ -153,6 +165,7 @@ export function useFiado(user, previewDados) {
     const novoPago = (Number(divida.valor_pago) || 0) + Number(valorAbatido)
 
     if (previewDados) {
+      const agora = new Date().toISOString()
       setDividas((atuais) =>
         atuais.map((item) => {
           if (item.id !== divida.id) return item
@@ -161,10 +174,21 @@ export function useFiado(user, previewDados) {
             ...item,
             valor_pago: Math.min(Number(item.valor), novoPago),
             status: quitada ? STATUS.PAGO : STATUS.PARCIAL,
-            pago_em: quitada ? new Date().toISOString() : null,
+            pago_em: quitada ? agora : null,
           }
         }),
       )
+      setPagamentos((atuais) => [
+        {
+          id: Date.now(),
+          user_id: user.id,
+          divida_id: divida.id,
+          valor: Number(valorAbatido) || 0,
+          pago_em: agora,
+          created_at: agora,
+        },
+        ...atuais,
+      ])
       return
     }
 
@@ -174,6 +198,8 @@ export function useFiado(user, previewDados) {
 
   async function marcarComoPaga(divida) {
     if (previewDados) {
+      const agora = new Date().toISOString()
+      const restante = Math.max(0, Number(divida.valor) - (Number(divida.valor_pago) || 0))
       setDividas((atuais) =>
         atuais.map((item) =>
           item.id === divida.id
@@ -181,11 +207,24 @@ export function useFiado(user, previewDados) {
                 ...item,
                 status: STATUS.PAGO,
                 valor_pago: item.valor,
-                pago_em: new Date().toISOString(),
+                pago_em: agora,
               }
             : item,
         ),
       )
+      if (restante > 0) {
+        setPagamentos((atuais) => [
+          {
+            id: Date.now(),
+            user_id: user.id,
+            divida_id: divida.id,
+            valor: restante,
+            pago_em: agora,
+            created_at: agora,
+          },
+          ...atuais,
+        ])
+      }
       return
     }
 
@@ -202,6 +241,7 @@ export function useFiado(user, previewDados) {
             : item,
         ),
       )
+      setPagamentos((atuais) => atuais.filter((item) => String(item.divida_id) !== String(divida.id)))
       return
     }
 
@@ -230,6 +270,7 @@ export function useFiado(user, previewDados) {
   async function removerDivida(divida) {
     if (previewDados) {
       setDividas((atuais) => atuais.filter((item) => item.id !== divida.id))
+      setPagamentos((atuais) => atuais.filter((item) => String(item.divida_id) !== String(divida.id)))
       return
     }
 
@@ -320,6 +361,7 @@ export function useFiado(user, previewDados) {
 
   return {
     dividas,
+    pagamentos,
     clientes,
     clientesSalvos,
     capacidades,

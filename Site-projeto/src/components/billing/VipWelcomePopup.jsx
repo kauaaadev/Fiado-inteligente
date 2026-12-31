@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { assinaturaVipAtiva } from '../../utils/planos.js'
+import { assinaturaVipAtiva, testeGratisDisponivel } from '../../utils/planos.js'
 import { comPreview } from '../../utils/rotas.js'
 
 const CHAVE_SESSAO = 'fiado-vip-popup'
@@ -48,6 +48,8 @@ function VipWelcomePopup({ billing, preview = false }) {
 
   if (!visivel) return null
 
+  const testeDisponivel = testeGratisDisponivel(billing.assinatura)
+
   return (
     <aside
       className="vip-popup"
@@ -62,12 +64,12 @@ function VipWelcomePopup({ billing, preview = false }) {
         <ul>
           <li>Clientes e dívidas ilimitados</li>
           <li>Zero anúncios no sistema</li>
-          <li>30 dias grátis com renovação automática</li>
+          <li>{testeDisponivel ? '30 dias grátis com renovação automática' : 'Assinatura com renovação automática'}</li>
         </ul>
       </div>
       <div className="vip-popup-acoes">
         <Link className="botao botao-primario" to={comPreview('/pagamentos', preview)} onClick={() => setVisivel(false)}>
-          Ver Plano VIP
+          {testeDisponivel ? 'Ver Plano VIP' : 'Assinar'}
         </Link>
         <button type="button" className="botao botao-secundario" onClick={() => setVisivel(false)}>
           Agora não

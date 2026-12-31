@@ -4,6 +4,7 @@ import { cancelarPreapproval } from '../_shared/mercadoPago.ts'
 
 const TABELAS = [
   'faturas',
+  'pagamentos',
   'dividas',
   'clientes',
   'assinaturas',

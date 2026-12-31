@@ -83,6 +83,10 @@ export const PLANOS = [
   },
 ]
 
+export function testeGratisDisponivel(assinatura) {
+  return !assinatura?.trial_used_at && !assinatura?.trial_started_at
+}
+
 const APELIDOS = {
   gratuito: 'gratis',
   gratis: 'gratis',

@@ -48,6 +48,10 @@ export function validarDivida(form) {
 
   if (!form.data) erros.data = 'Informe a data da compra.'
 
+  if (form.vencimento && form.data && String(form.vencimento) < String(form.data)) {
+    erros.vencimento = 'O vencimento não pode ser antes da data da compra.'
+  }
+
   const telefoneErro = validarTelefoneOpcional(form.telefone)
   if (telefoneErro) erros.telefone = telefoneErro
 

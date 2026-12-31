@@ -62,6 +62,7 @@ export const dividasExemplo = [
     valor_pago: 0,
     status: 'aberto',
     data: dataDiasAtras(2),
+    vencimento: dataDiasAtras(-5),
     observacao: 'Pediu para anotar no caderno também.',
     pago_em: null,
     created_at: isoDiasAtras(2),
@@ -77,7 +78,8 @@ export const dividasExemplo = [
     valor_pago: 50,
     status: 'parcial',
     data: dataDiasAtras(6),
-    observacao: 'Pagou R$ 50,00 na sexta.',
+    vencimento: dataDiasAtras(2),
+    observacao: 'Pagou R$ 50,00 em duas vezes.',
     pago_em: null,
     created_at: isoDiasAtras(6),
   },
@@ -140,6 +142,41 @@ export const dividasExemplo = [
     observacao: 'Combinou de pagar no mês passado.',
     pago_em: null,
     created_at: isoDiasAtras(41),
+  },
+]
+
+export const pagamentosExemplo = [
+  {
+    id: 201,
+    user_id: 'preview-user',
+    divida_id: 102,
+    valor: 20,
+    pago_em: isoDiasAtras(4),
+    created_at: isoDiasAtras(4),
+  },
+  {
+    id: 202,
+    user_id: 'preview-user',
+    divida_id: 102,
+    valor: 30,
+    pago_em: isoDiasAtras(1),
+    created_at: isoDiasAtras(1),
+  },
+  {
+    id: 203,
+    user_id: 'preview-user',
+    divida_id: 104,
+    valor: 110,
+    pago_em: isoDiasAtras(8),
+    created_at: isoDiasAtras(8),
+  },
+  {
+    id: 204,
+    user_id: 'preview-user',
+    divida_id: 105,
+    valor: 28.9,
+    pago_em: isoDiasAtras(10),
+    created_at: isoDiasAtras(10),
   },
 ]
 

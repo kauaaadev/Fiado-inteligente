@@ -39,6 +39,8 @@ export async function detectarCapacidades() {
   const capacidades = {
     colunasCompletas: true,
     tabelaClientes: true,
+    colunaVencimento: true,
+    tabelaPagamentos: true,
     detalheErro: '',
     verificado: false,
   }
@@ -61,6 +63,20 @@ export async function detectarCapacidades() {
     .limit(1)
 
   if (erroClientes) capacidades.tabelaClientes = false
+
+  const { error: erroVencimento } = await supabase
+    .from('dividas')
+    .select('id, vencimento')
+    .limit(1)
+
+  if (erroVencimento) capacidades.colunaVencimento = false
+
+  const { error: erroPagamentos } = await supabase
+    .from('pagamentos')
+    .select('id')
+    .limit(1)
+
+  if (erroPagamentos) capacidades.tabelaPagamentos = false
 
   if (erroDividas || erroClientes) {
     console.warn('[Fiado] Erro ao verificar schema no Supabase:', {

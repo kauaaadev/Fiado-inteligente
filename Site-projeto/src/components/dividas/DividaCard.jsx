@@ -62,6 +62,7 @@ function DividaCard({
 
       {divida.observacao ? <p className="divida-obs">{divida.observacao}</p> : null}
       {divida.telefone ? <p className="divida-tel">WhatsApp: {formatarTelefone(divida.telefone)}</p> : null}
+      {divida.vencimento ? <p className="divida-tel">Vencimento: {formatarData(divida.vencimento)}</p> : null}
       {paga && divida.pago_em ? <p className="divida-tel">Quitada em {formatarDataPagamento(divida.pago_em)}</p> : null}
 
       <div className="divida-acoes">

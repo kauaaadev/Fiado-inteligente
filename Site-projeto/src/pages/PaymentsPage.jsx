@@ -11,7 +11,7 @@ import FaturasTabela from '../components/billing/FaturasTabela.jsx'
 import FaqCobranca from '../components/billing/FaqCobranca.jsx'
 import UsoLimites from '../components/billing/UsoLimites.jsx'
 import ComparativoPlanos from '../components/billing/ComparativoPlanos.jsx'
-import { PLANOS, checkoutPendenteVisivel, planoEfetivo } from '../utils/planos.js'
+import { PLANOS, checkoutPendenteVisivel, planoEfetivo, testeGratisDisponivel } from '../utils/planos.js'
 import { formatarMoeda } from '../utils/format.js'
 import { saldoAberto } from '../utils/dividas.js'
 import { comPreview } from '../utils/rotas.js'
@@ -87,6 +87,7 @@ function PaymentsPage({ fiado, billing, toast, preview }) {
   )
 
   const plano = planoEfetivo(billing.assinatura)
+  const testeDisponivel = testeGratisDisponivel(billing.assinatura)
   const checkoutPendente = checkoutPendenteVisivel(billing.assinatura)
   const upgradePendente = Boolean(billing.assinatura.upgrade_preapproval_id)
   const vipPodeTrocar = plano.id === 'vip'
@@ -154,7 +155,11 @@ function PaymentsPage({ fiado, billing, toast, preview }) {
       <div className="secao-topo">
         <div>
           <h1>Planos e pagamentos</h1>
-          <p>Use o Grátis no dia a dia ou ative o Plano VIP com 30 dias grátis.</p>
+          <p>
+            {testeDisponivel
+              ? 'Use o Grátis no dia a dia ou ative o Plano VIP com 30 dias grátis.'
+              : 'Use o Grátis no dia a dia ou assine o Plano VIP.'}
+          </p>
         </div>
       </div>
 
@@ -299,7 +304,9 @@ function PaymentsPage({ fiado, billing, toast, preview }) {
             <div>
               <h2>Escolha o plano da loja</h2>
               <p>
-            O plano Grátis não tem mensalidade. O VIP e o Loja Pro começam com 30 dias de teste.
+            {testeDisponivel
+              ? 'O plano Grátis não tem mensalidade. O VIP e o Loja Pro começam com 30 dias de teste.'
+              : 'O plano Grátis não tem mensalidade. O VIP e o Loja Pro são cobrados na assinatura.'}
             {checkoutNoSite ? ' O cartão pode ser informado nesta página, nos campos seguros do Mercado Pago.' : ' Sem a chave pública, o cartão é informado no checkout do Mercado Pago.'}
           </p>
             </div>
@@ -314,6 +321,7 @@ function PaymentsPage({ fiado, billing, toast, preview }) {
                 ciclo={ciclo}
                 planoAtual={plano.id}
                 pendente={checkoutPendente}
+                testeDisponivel={testeDisponivel}
                 onEscolher={(escolhido) => {
                   if (escolhido.id === 'gratis') {
                     if (checkoutPendente) setVoltarGratisAberto(true)

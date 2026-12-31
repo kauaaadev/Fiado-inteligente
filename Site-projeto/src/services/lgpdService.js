@@ -53,6 +53,7 @@ export async function exportarDadosUsuario({ user, previewDados, assinatura, fat
     },
     clientes: previewDados?.clientes || (await lerTabela('clientes', user?.id)),
     dividas: previewDados?.dividas || (await lerTabela('dividas', user?.id)),
+    pagamentos: previewDados?.pagamentos || (await lerTabela('pagamentos', user?.id)),
     assinaturas: assinatura ? [assinatura] : await lerTabela('assinaturas', user?.id),
     faturas: faturas || (await lerTabela('faturas', user?.id)),
   }

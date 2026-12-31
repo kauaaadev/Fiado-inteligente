@@ -1042,8 +1042,25 @@
 
 .resumo-avancado {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
+}
+
+.resumo-avancado article {
+  background: var(--surface-2, var(--surface));
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 14px;
+}
+
+.resumo-avancado small {
+  display: block;
+  margin-top: 6px;
+  color: var(--muted);
+}
+
+.resumo-vencido strong {
+  color: var(--danger, #b42318);
 }
 
 .resumo-avancado span,
@@ -1506,8 +1523,14 @@
     padding-bottom: 32px;
   }
 
-  .kpis {
+  .kpis,
+  .resumo-avancado {
     grid-template-columns: 1fr;
+  }
+
+  .linha-tempo li {
+    flex-direction: column;
+    align-items: flex-start;
   }
 
   .kpi:last-child {

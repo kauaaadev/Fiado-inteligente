@@ -11,6 +11,7 @@ const formVazio = {
   produto: '',
   valor: '',
   data: dataHojeIso(),
+  vencimento: '',
   observacao: '',
 }
 
@@ -29,11 +30,12 @@ function DividaFormModal({ aberto, divida, clientes, salvando, onSalvar, onFecha
         produto: divida.produto || '',
         valor: String(divida.valor ?? ''),
         data: dataParaInput(divida.data),
+        vencimento: divida.vencimento ? dataParaInput(divida.vencimento) : '',
         observacao: divida.observacao || '',
       })
       setModoNovo(!divida.cliente_id)
     } else {
-      setForm({ ...formVazio, data: dataHojeIso() })
+      setForm({ ...formVazio, data: dataHojeIso(), vencimento: '' })
       setModoNovo(true)
     }
     setErros({})
@@ -142,6 +144,15 @@ function DividaFormModal({ aberto, divida, clientes, salvando, onSalvar, onFecha
             />
           </Campo>
         </div>
+
+        <Campo id="vencimento" label="Vencimento (opcional)" erro={erros.vencimento} dica="Se ficar em branco, o atraso continua contando 30 dias a partir do cadastro.">
+          <input
+            id="vencimento"
+            type="date"
+            value={form.vencimento}
+            onChange={(event) => atualizar('vencimento', event.target.value)}
+          />
+        </Campo>
 
         <Campo id="observacao" label="Observação (opcional)">
           <textarea
