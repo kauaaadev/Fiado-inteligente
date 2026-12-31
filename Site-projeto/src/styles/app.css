@@ -639,15 +639,46 @@
 }
 
 .campo-senha {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 8px;
-  align-items: center;
+  position: relative;
 }
 
-.campo-senha .botao {
-  min-height: 44px;
-  min-width: 44px;
+.campo-senha input {
+  padding-right: 48px;
+}
+
+.campo-senha input::-ms-reveal,
+.campo-senha input::-ms-clear {
+  display: none;
+}
+
+.campo-senha-olho {
+  position: absolute;
+  top: 50%;
+  right: 2px;
+  transform: translateY(-50%);
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink);
+  padding: 0;
+}
+
+.campo-senha-olho:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 1px;
+}
+
+.login-cartao .botao-bloco + .botao-bloco,
+.login-cartao .botao-bloco + .botao-link,
+.login-cartao form .botao-link {
+  margin-top: 12px;
 }
 
 .tela-carregando {

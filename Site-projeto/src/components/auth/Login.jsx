@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import Campo from '../ui/Campo.jsx'
+import CampoSenha from '../ui/CampoSenha.jsx'
 import ThemeToggle from '../ui/ThemeToggle.jsx'
 import LegalFooter from '../layout/LegalFooter.jsx'
 import { temErros, validarEmail, validarSenha } from '../../utils/validacao.js'
@@ -117,17 +118,15 @@ function Login({ onEntrar, onCadastrar, onRecuperar, carregando, erro, aviso, es
             />
           </Campo>
           {modo === 'recuperar' ? null : (
-            <Campo id="senha" label="Senha" erro={erros.senha} dica="Mínimo de 6 caracteres.">
-              <input
-                id="senha"
-                type="password"
-                autoComplete={modo === 'entrar' ? 'current-password' : 'new-password'}
-                placeholder="Sua senha"
-                maxLength={72}
-                value={senha}
-                onChange={(event) => setSenha(event.target.value)}
-              />
-            </Campo>
+            <CampoSenha
+              id="senha"
+              label="Senha"
+              value={senha}
+              onChange={setSenha}
+              erro={erros.senha}
+              autoComplete={modo === 'entrar' ? 'current-password' : 'new-password'}
+              placeholder="Sua senha"
+            />
           )}
 
           {modo === 'cadastrar' ? (

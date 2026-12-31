@@ -45,6 +45,7 @@ function App() {
   const [authAviso, setAuthAviso] = useState('')
   const [esperaRecuperacao, setEsperaRecuperacao] = useState(0)
   const [pedirNovoLink, setPedirNovoLink] = useState(false)
+  const [senhaAtualizada, setSenhaAtualizada] = useState(false)
 
   useEffect(() => {
     if (!preview) return undefined
@@ -144,11 +145,11 @@ function App() {
     conteudo = paginasLegais
   } else if (!preview && !supabaseConfigurado) {
     conteudo = <ConfiguracaoPendente />
-  } else if (!preview && (auth.recuperacao || location.pathname === '/redefinir-senha') && !pedirNovoLink) {
+  } else if (!preview && (senhaAtualizada || auth.recuperacao || location.pathname === '/redefinir-senha') && !pedirNovoLink) {
     conteudo = (
       <RedefinirSenhaPage
         preview={preview}
-        estado={auth.recuperacao || (location.pathname === '/redefinir-senha' ? '' : '')}
+        estado={senhaAtualizada ? 'sucesso' : (auth.recuperacao || '')}
         carregando={authCarregando}
         erro={authErro}
         onPedirOutro={() => {
@@ -157,13 +158,25 @@ function App() {
           setAuthErro('')
           setAuthAviso('')
         }}
+        onVoltarLogin={async () => {
+          setSenhaAtualizada(false)
+          setPedirNovoLink(false)
+          setAuthErro('')
+          setAuthAviso('')
+          await auth.sair()
+          navigate('/', { replace: true })
+        }}
+        onIrPainel={() => {
+          setSenhaAtualizada(false)
+          limparRecuperacao()
+          navigate('/', { replace: true })
+        }}
         onSalvar={async (senha) => {
           setAuthCarregando(true)
           setAuthErro('')
           try {
             await auth.redefinirSenha(senha)
-            navigate('/', { replace: true })
-            toast.mostrar('Senha atualizada. Você já pode usar o sistema.', 'sucesso')
+            setSenhaAtualizada(true)
           } catch (error) {
             setAuthErro(traduzirErroAuth(error.message))
           } finally {
