@@ -68,7 +68,7 @@ function AppShell({ user, preview, fiado, billing, onSair, onSalvarNome }) {
       <main id="conteudo-principal" className="conteudo" tabIndex={-1}>
         {migracaoPendente && !preview ? (
           <Banner titulo="Atualize o banco para liberar o sistema completo">
-            No SQL Editor do Supabase, execute o arquivo <code>supabase/migrations/0002_complete_mvp.sql</code>.
+            Alguns recursos ainda não estão liberados neste ambiente.
             Enquanto isso, o aplicativo continua listando e cadastrando dívidas com os campos básicos.
             {fiado.capacidades.detalheErro ? (
               <small className="banner-detalhe">

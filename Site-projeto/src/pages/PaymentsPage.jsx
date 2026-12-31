@@ -165,7 +165,7 @@ function PaymentsPage({ fiado, billing, toast, preview }) {
 
       {cobrancaPendente && !preview ? (
         <Banner titulo="A cobrança completa ainda não está no banco">
-          Rode as migrations até <code>0005_launch_hardening.sql</code> no SQL Editor. Enquanto isso, o plano
+          A cobrança ainda não está liberada neste ambiente. Enquanto isso, o plano
           fica no Grátis e o checkout não grava a assinatura.
         </Banner>
       ) : null}
@@ -307,7 +307,7 @@ function PaymentsPage({ fiado, billing, toast, preview }) {
             {testeDisponivel
               ? 'O plano Grátis não tem mensalidade. O VIP e o Loja Pro começam com 30 dias de teste.'
               : 'O plano Grátis não tem mensalidade. O VIP e o Loja Pro são cobrados na assinatura.'}
-            {checkoutNoSite ? ' O cartão pode ser informado nesta página, nos campos seguros do Mercado Pago.' : ' Sem a chave pública, o cartão é informado no checkout do Mercado Pago.'}
+            {checkoutNoSite ? ' O cartão pode ser informado nesta página, nos campos seguros do Mercado Pago.' : ' O cartão é informado no checkout do Mercado Pago.'}
           </p>
             </div>
             <CicloToggle ciclo={ciclo} onChange={setCiclo} />

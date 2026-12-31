@@ -16,7 +16,7 @@ class ErrorBoundary extends Component {
         <div className="login-pagina">
           <section className="login-cartao login-cartao-solo">
             <h1>Algo saiu do esperado</h1>
-            <p>Recarregue a página. Se o problema continuar, confira o arquivo .env e as migrations do Supabase.</p>
+            <p>Recarregue a página. Se o problema continuar, tente de novo mais tarde.</p>
             <button type="button" className="botao botao-primario" onClick={() => window.location.reload()}>
               Recarregar
             </button>

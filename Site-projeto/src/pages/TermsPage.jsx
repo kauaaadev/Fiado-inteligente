@@ -48,8 +48,8 @@ function TermsPage({ preview = false }) {
 
       <h2>Pagamentos</h2>
       <p>
-        Valores aparecem em reais. O cartão pode ser informado nos campos seguros do Mercado Pago
-        dentro do site, ou no checkout do Mercado Pago quando a chave pública ainda não estiver configurada.
+        Valores aparecem em reais. O cartão é informado nos campos seguros do Mercado Pago,
+        dentro do site ou no checkout do Mercado Pago.
         O número completo e o CVV não passam pelo servidor do Fiado Inteligente.
       </p>
 

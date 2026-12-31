@@ -3,7 +3,7 @@ import { erroDeTabelaAusente } from './schema.js'
 
 function exigirCliente() {
   if (!supabase) {
-    throw new Error('Configure o arquivo .env com os dados do Supabase.')
+    throw new Error('Não foi possível conectar agora. Tente de novo mais tarde.')
   }
 }
 

@@ -48,7 +48,7 @@ function AdSenseBanner({ billing, preview = false }) {
     return (
       <aside className="anuncio-slot anuncio-placeholder" aria-label="Espaço de anúncio do plano Grátis">
         <small>Anúncio · Plano Grátis</small>
-        <p>Este espaço exibe o Google AdSense quando as chaves do anúncio estiverem configuradas.</p>
+        <p>O plano Grátis pode exibir anúncio neste espaço.</p>
         <Link to={comPreview('/pagamentos', preview)}>Remover anúncios com o Plano VIP</Link>
       </aside>
     )

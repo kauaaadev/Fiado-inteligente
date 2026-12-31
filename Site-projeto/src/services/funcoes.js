@@ -2,15 +2,15 @@ import { supabase } from './supabase.js'
 
 function mensagemNaoPublicada(nome) {
   if (nome === 'delete-account') {
-    return 'A exclusão completa da conta ainda não foi publicada no Supabase. Publique a função delete-account e tente de novo.'
+    return 'A exclusão da conta não está disponível agora. Tente de novo mais tarde.'
   }
   if (nome === 'mp-authorize-subscription') {
-    return 'A assinatura com cartão no site ainda não foi publicada no Supabase. Publique a função mp-authorize-subscription e tente de novo.'
+    return 'A assinatura com cartão não está disponível agora. Tente de novo mais tarde.'
   }
   if (nome === 'mp-cancel-subscription') {
-    return 'O cancelamento da renovação ainda não foi publicado no Supabase. Publique a função mp-cancel-subscription e tente de novo.'
+    return 'O cancelamento da renovação não está disponível agora. Tente de novo mais tarde.'
   }
-  return 'O checkout do Mercado Pago ainda não foi publicado no Supabase. Publique a função mp-create-subscription e tente de novo.'
+  return 'O checkout do Mercado Pago não está disponível agora. Tente de novo mais tarde.'
 }
 
 function textoDoCorpo(corpo) {
@@ -54,7 +54,7 @@ function registrarFalha(nome, status, error) {
 
 export async function chamarFuncao(nome, body = {}) {
   if (!supabase) {
-    throw new Error('Configure o arquivo .env com os dados do Supabase.')
+    throw new Error('Não foi possível conectar agora. Tente de novo mais tarde.')
   }
 
   const { data, error } = await supabase.functions.invoke(nome, { body })

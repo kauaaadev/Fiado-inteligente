@@ -46,7 +46,7 @@ function ClientesPage({ fiado, billing, toast, preview }) {
       return true
     } catch (error) {
       if (error?.code === 'MIGRACAO_PENDENTE' || error?.message === 'MIGRACAO_PENDENTE') {
-        toast.mostrar('Execute o arquivo 0002_complete_mvp.sql no Supabase para usar este recurso.', 'erro')
+        toast.mostrar('Este recurso ainda não está liberado. Tente de novo mais tarde.', 'erro')
       } else {
         toast.mostrar(error.message || 'Não foi possível concluir a ação.', 'erro')
       }

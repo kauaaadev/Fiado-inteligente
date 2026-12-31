@@ -243,7 +243,7 @@ function App() {
             if (data?.session) {
               toast.mostrar('Conta criada. Você já pode usar o sistema.', 'sucesso')
             } else {
-              setAuthAviso('Conta criada. Confirme o e-mail se o Supabase pedir e depois entre.')
+              setAuthAviso('Conta criada. Confirme o e-mail se chegar a mensagem e depois entre.')
             }
           } catch (error) {
             setAuthErro(traduzirErroAuth(error.message))

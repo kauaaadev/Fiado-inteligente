@@ -250,7 +250,7 @@ function CheckoutPage({ billing, user, preview }) {
             <p className="checkout-aviso">
               {preview
                 ? 'Modo preview: os campos abaixo são só exemplo e não chamam o Mercado Pago.'
-                : 'A chave pública ainda não foi configurada. Use o checkout do Mercado Pago na página de pagamentos.'}
+                : 'O formulário do cartão não está disponível agora. Volte para Pagamentos e tente de novo.'}
             </p>
           ) : null}
 

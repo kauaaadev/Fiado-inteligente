@@ -1,7 +1,7 @@
 import { DADOS_EMPRESA } from '../config/dadosEmpresa.js'
 
 export const VERSAO_CONSENTIMENTO = '2026-12-27'
-export const DATA_DOCUMENTOS = '27/12/2026'
+export const DATA_DOCUMENTOS = '31/12/2026'
 export const CONTATO_PRIVACIDADE = DADOS_EMPRESA.emailPrivacidade
 export const CONTATO_REEMBOLSO = DADOS_EMPRESA.emailReembolso
 export const RAZAO_SOCIAL = DADOS_EMPRESA.razaoSocial
