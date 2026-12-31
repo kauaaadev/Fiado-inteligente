@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import Login from './components/auth/Login.jsx'
 import ToastStack from './components/ui/ToastStack.jsx'
 import CookieConsentBanner from './components/legal/CookieConsentBanner.jsx'
@@ -26,6 +26,7 @@ import { registrarConsentimento, limparCacheLocal } from './services/lgpdService
 import { comPreview } from './utils/rotas.js'
 import { MENSAGEM_RECUPERACAO_NEUTRA, segundosDeEspera } from './utils/recuperacaoSenha.js'
 import { limparRecuperacao } from './services/recuperacaoSenha.js'
+import { traduzirErroAuth } from './utils/errosAuth.js'
 
 function previewAtivo() {
   if (!import.meta.env.DEV) return false
@@ -35,6 +36,7 @@ function previewAtivo() {
 function App() {
   const preview = previewAtivo()
   const location = useLocation()
+  const navigate = useNavigate()
   const toast = useToast()
   const auth = useAuth()
   const [previewDados, setPreviewDados] = useState(null)
@@ -160,7 +162,7 @@ function App() {
           setAuthErro('')
           try {
             await auth.redefinirSenha(senha)
-            window.history.replaceState({}, '', '/')
+            navigate('/', { replace: true })
             toast.mostrar('Senha atualizada. Você já pode usar o sistema.', 'sucesso')
           } catch (error) {
             setAuthErro(traduzirErroAuth(error.message))
@@ -274,20 +276,6 @@ function App() {
       <ToastStack toasts={toast.toasts} onRemover={toast.remover} />
     </>
   )
-}
-
-function traduzirErroAuth(mensagem) {
-  const texto = String(mensagem || '').toLowerCase()
-  if (texto.includes('invalid login')) return 'E-mail ou senha incorretos.'
-  if (texto.includes('already registered') || texto.includes('already been registered')) {
-    return 'Este e-mail já está cadastrado. Tente entrar.'
-  }
-  if (texto.includes('email not confirmed')) return 'Confirme o e-mail antes de entrar.'
-  if (texto.includes('password')) return 'A senha não atende aos requisitos mínimos.'
-  if (texto.includes('failed to fetch') || texto.includes('network')) {
-    return 'Não foi possível conectar ao servidor. Tente de novo.'
-  }
-  return mensagem || 'Não foi possível autenticar agora.'
 }
 
 export default App
