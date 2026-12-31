@@ -25,9 +25,6 @@ function RefundPolicyPage({ preview = false }) {
         <li>Endereço: {ENDERECO_EMPRESA}</li>
         <li>Atendimento e reembolso: {CONTATO_REEMBOLSO}</li>
       </ul>
-      <p>
-        Esses dados precisam ser preenchidos pelo responsável antes do lançamento público.
-      </p>
 
       <h2>Direito de arrependimento</h2>
       <p>
