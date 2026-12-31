@@ -1,4 +1,4 @@
-import { formatarData, formatarMoeda } from './format.js'
+import { dataLocalDeHorario, formatarData, formatarDataPagamento, formatarMoeda } from './format.js'
 import { normalizarDivida, saldoAberto, valorRecebido } from './dividas.js'
 
 const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez']
@@ -7,6 +7,8 @@ export function lerDataRelatorio(valor) {
   if (!valor) return null
   if (valor instanceof Date) return Number.isNaN(valor.getTime()) ? null : valor
   const texto = String(valor)
+  const local = dataLocalDeHorario(texto)
+  if (local) return local
   const iso = texto.match(/^(\d{4})-(\d{2})-(\d{2})/)
   if (iso) return new Date(Number(iso[1]), Number(iso[2]) - 1, Number(iso[3]))
   const br = texto.match(/^(\d{2})\/(\d{2})\/(\d{4})/)
@@ -166,7 +168,7 @@ export function montarCsvRelatorio(relatorio) {
       formatarMoeda(valorRecebido(item)),
       formatarMoeda(saldoAberto(item)),
       formatarData(item.data),
-      item.pago_em ? formatarData(item.pago_em) : valorRecebido(item) > 0 ? 'Sem data de recebimento' : '',
+      item.pago_em ? formatarDataPagamento(item.pago_em) : valorRecebido(item) > 0 ? 'Sem data de recebimento' : '',
     ])
   }
   if (relatorio.recebidoSemData > 0) {

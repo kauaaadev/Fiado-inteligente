@@ -11,7 +11,7 @@ import TelefoneRapidoModal from '../components/clientes/TelefoneRapidoModal.jsx'
 import AvisoLimite from '../components/dividas/AvisoLimite.jsx'
 import AdSenseBanner from '../components/ads/AdSenseBanner.jsx'
 import { calcularKpis, contarPorStatus, filtrarDividas, saldoAberto } from '../utils/dividas.js'
-import { formatarData, formatarMoeda, parseValorMonetario } from '../utils/format.js'
+import { formatarDataPagamento, formatarMoeda, parseValorMonetario } from '../utils/format.js'
 import { montarLinkWhatsApp } from '../utils/whatsapp.js'
 import { planoEfetivo, usoDoLimite } from '../utils/planos.js'
 import { baixarCsvDividas, dividaAtrasada, linhaDoTempo, resumoMensal } from '../utils/relatorio.js'
@@ -248,7 +248,7 @@ function DividasPage({ fiado, billing, toast, preview }) {
             {historico.map((item) => (
               <li key={`hist-${item.id}`}>
                 <strong>{item.nome}</strong> pagou {formatarMoeda(item.valor_pago)} de {item.produto}
-                <span>{formatarData(item.pago_em || item.data)}</span>
+                <span>{formatarDataPagamento(item.pago_em || item.data)}</span>
               </li>
             ))}
           </ol>

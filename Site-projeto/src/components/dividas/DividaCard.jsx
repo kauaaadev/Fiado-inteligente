@@ -1,4 +1,4 @@
-import { formatarData, formatarMoeda, formatarTelefone } from '../../utils/format.js'
+import { formatarData, formatarDataPagamento, formatarMoeda, formatarTelefone } from '../../utils/format.js'
 import {
   percentualPago,
   rotuloStatus,
@@ -62,7 +62,7 @@ function DividaCard({
 
       {divida.observacao ? <p className="divida-obs">{divida.observacao}</p> : null}
       {divida.telefone ? <p className="divida-tel">WhatsApp: {formatarTelefone(divida.telefone)}</p> : null}
-      {paga && divida.pago_em ? <p className="divida-tel">Quitada em {formatarData(divida.pago_em)}</p> : null}
+      {paga && divida.pago_em ? <p className="divida-tel">Quitada em {formatarDataPagamento(divida.pago_em)}</p> : null}
 
       <div className="divida-acoes">
         {!paga ? (

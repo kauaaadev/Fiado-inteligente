@@ -8,6 +8,30 @@ export function formatarMoeda(valor) {
   return moeda.format(Number.isFinite(numero) ? numero : 0)
 }
 
+// Converte horários com fuso (como os gravados pelo banco) para a data local.
+// Datas sem horário continuam sendo apenas datas de calendário.
+export function dataLocalDeHorario(valor) {
+  if (valor instanceof Date) {
+    return Number.isNaN(valor.getTime()) ? null : new Date(valor.getFullYear(), valor.getMonth(), valor.getDate())
+  }
+  if (typeof valor !== 'string') return null
+  if (!/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}(?::?\d{2})?)$/i.test(valor)) {
+    return null
+  }
+  const normalizado = valor
+    .replace(' ', 'T')
+    .replace(/z$/, 'Z')
+    .replace(/([+-]\d{2})$/, '$1:00')
+    .replace(/([+-]\d{2})(\d{2})$/, '$1:$2')
+  const data = new Date(normalizado)
+  if (Number.isNaN(data.getTime())) return null
+  return new Date(data.getFullYear(), data.getMonth(), data.getDate())
+}
+
+export function formatarDataPagamento(valor) {
+  return formatarData(dataLocalDeHorario(valor) || valor)
+}
+
 export function formatarData(valor) {
   if (!valor) return '—'
 

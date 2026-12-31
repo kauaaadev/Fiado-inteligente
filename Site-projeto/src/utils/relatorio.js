@@ -1,4 +1,4 @@
-import { formatarData, formatarMoeda } from './format.js'
+import { formatarData, formatarDataPagamento, formatarMoeda } from './format.js'
 import { normalizarDivida, saldoAberto, valorRecebido } from './dividas.js'
 
 function csvEscape(valor) {
@@ -21,7 +21,7 @@ export function montarCsvDividas(dividas) {
       formatarMoeda(saldoAberto(item)),
       item.status,
       formatarData(item.data),
-      item.pago_em ? formatarData(item.pago_em) : '',
+      item.pago_em ? formatarDataPagamento(item.pago_em) : '',
       item.telefone || '',
       item.observacao || '',
     ])
