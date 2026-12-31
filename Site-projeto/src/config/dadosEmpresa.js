@@ -5,9 +5,9 @@
 
 export const DADOS_EMPRESA = {
   razaoSocial: '[PREENCHER: razão social]',
-  documento: '[PREENCHER: CPF ou CNPJ]',
-  endereco: '[PREENCHER: endereço completo]',
-  emailPrivacidade: '[PREENCHER: e-mail do encarregado/DPO]',
-  emailReembolso: '[PREENCHER: e-mail de atendimento e reembolso]',
+  documento: '[14637117437]',
+  endereco: '[Rua da concordia, Número: 25, Bairro: centro, Cidade: Pedras de Fogo, Cep: 58328000]',
+  emailPrivacidade: '[fiadointeligente@gmail.com]',
+  emailReembolso: '[fiadointeligente@gmail.com]',
   whatsappSuporte: '5581991524628',
 }
