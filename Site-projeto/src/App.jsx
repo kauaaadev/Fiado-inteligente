@@ -1,92 +1,294 @@
-import { useState, useEffect } from 'react'
-import { supabase } from './services/supabase.js'
-import './App.css'
-import Login from './components/Login.jsx'
-import Dashboard from './pages/Dashboard.jsx'
+import { useEffect, useState } from 'react'
+import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
+import Login from './components/auth/Login.jsx'
+import ToastStack from './components/ui/ToastStack.jsx'
+import CookieConsentBanner from './components/legal/CookieConsentBanner.jsx'
+import AppShell from './components/layout/AppShell.jsx'
+import LegalShell from './components/layout/LegalShell.jsx'
+import ConfiguracaoPendente from './pages/ConfiguracaoPendente.jsx'
+import DividasPage from './pages/DividasPage.jsx'
+import ClientesPage from './pages/ClientesPage.jsx'
+import PaymentsPage from './pages/PaymentsPage.jsx'
+import RelatoriosPage from './pages/RelatoriosPage.jsx'
+import CheckoutPage from './pages/CheckoutPage.jsx'
+import RedefinirSenhaPage from './pages/RedefinirSenhaPage.jsx'
+import PrivacyPolicyPage from './pages/PrivacyPolicyPage.jsx'
+import LgpdPage from './pages/LgpdPage.jsx'
+import TermsPage from './pages/TermsPage.jsx'
+import RefundPolicyPage from './pages/RefundPolicyPage.jsx'
+import SkipLink from './components/layout/SkipLink.jsx'
+import { useAuth } from './hooks/useAuth.js'
+import { useFiado } from './hooks/useFiado.js'
+import { useBilling } from './hooks/useBilling.js'
+import { useToast } from './hooks/useToast.js'
+import { supabaseConfigurado } from './services/supabase.js'
+import { registrarConsentimento, limparCacheLocal } from './services/lgpdService.js'
+import { comPreview } from './utils/rotas.js'
+import { MENSAGEM_RECUPERACAO_NEUTRA, segundosDeEspera } from './utils/recuperacaoSenha.js'
+import { limparRecuperacao } from './services/recuperacaoSenha.js'
+import { traduzirErroAuth } from './utils/errosAuth.js'
+
+function previewAtivo() {
+  if (!import.meta.env.DEV) return false
+  return new URLSearchParams(window.location.search).get('preview') === '1'
+}
 
 function App() {
-  const [user, setUser] = useState(null)
-  const [email, setEmail] = useState('')
-  const [senha, setSenha] = useState('')
-  const [nome, setNome] = useState('')
-  const [produto, setProduto] = useState('')
-  const [valor, setValor] = useState('')
-  const [dividas, setDividas] = useState([])
+  const preview = previewAtivo()
+  const location = useLocation()
+  const navigate = useNavigate()
+  const toast = useToast()
+  const auth = useAuth()
+  const [previewDados, setPreviewDados] = useState(null)
+  const [authCarregando, setAuthCarregando] = useState(false)
+  const [authErro, setAuthErro] = useState('')
+  const [authAviso, setAuthAviso] = useState('')
+  const [esperaRecuperacao, setEsperaRecuperacao] = useState(0)
+  const [pedirNovoLink, setPedirNovoLink] = useState(false)
+  const [senhaAtualizada, setSenhaAtualizada] = useState(false)
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => setUser(data.session?.user ?? null))
-    const { data } = supabase.auth.onAuthStateChange((_e, session) => setUser(session?.user ?? null))
-    return () => data.subscription.unsubscribe()
-  }, [])
+    if (!preview) return undefined
+    let ativo = true
+    if (import.meta.env.DEV) {
+      import('./preview/dadosExemplo.js').then((modulo) => {
+        if (!ativo) return
+        setPreviewDados({
+          user: modulo.usuarioExemplo,
+          dividas: modulo.dividasExemplo,
+          pagamentos: modulo.pagamentosExemplo,
+          clientes: modulo.clientesExemplo,
+          cobranca: {
+            assinatura: modulo.assinaturaExemplo,
+            faturas: modulo.faturasExemplo,
+          },
+        })
+      })
+    }
+    return () => {
+      ativo = false
+    }
+  }, [preview])
+
+  const user = preview ? previewDados?.user : auth.user
+  const fiado = useFiado(user, preview ? previewDados : null)
+  const billing = useBilling(user, preview, preview ? previewDados?.cobranca : null)
+  const telaCarregando = preview ? !previewDados : auth.carregando
+  const rotaLegal = ['/privacidade', '/lgpd', '/termos', '/reembolso'].includes(location.pathname)
 
   useEffect(() => {
-    if (user) buscarDividas()
-  }, [user])
+    if (esperaRecuperacao <= 0) return undefined
+    const timer = window.setTimeout(() => setEsperaRecuperacao((atual) => Math.max(0, atual - 1)), 1000)
+    return () => window.clearTimeout(timer)
+  }, [esperaRecuperacao])
 
-  async function buscarDividas() {
-    const { data } = await supabase
-      .from('dividas')
-      .select('*')
-      .eq('user_id', user.id)
-      .order('id', { ascending: false })
-    setDividas(data || [])
-  }
-
-  async function cadastrarConta() {
-    const { error } = await supabase.auth.signUp({ email, password: senha })
-    if (error) alert(error.message)
-    else alert('Conta criada! Agora clica em Entrar')
-  }
-
-  async function entrar() {
-    const { error } = await supabase.auth.signInWithPassword({ email, password: senha })
-    if (error) alert(error.message)
-  }
+  useEffect(() => {
+    const titulos = {
+      '/': 'Dívidas',
+      '/clientes': 'Clientes',
+      '/relatorios': 'Relatórios',
+      '/checkout': 'Checkout',
+      '/pagamentos': 'Pagamentos',
+      '/privacidade': 'Política de Privacidade',
+      '/lgpd': 'Portal LGPD',
+      '/termos': 'Termos de Uso',
+      '/reembolso': 'Política de Reembolso',
+      '/redefinir-senha': 'Redefinir senha',
+    }
+    const pagina = titulos[location.pathname]
+    document.title = pagina ? `${pagina} · Fiado Inteligente` : 'Fiado Inteligente'
+  }, [location.pathname])
 
   async function sair() {
-    await supabase.auth.signOut()
-    setDividas([])
+    const userId = user?.id
+    if (preview) {
+      window.location.assign('/')
+      return
+    }
+    await auth.sair()
+    limparCacheLocal(userId)
   }
 
-  async function cadastrar() {
-    if (!nome || !produto || !valor) return alert('Preenche tudo!')
-    const { error } = await supabase.from('dividas').insert({ nome, produto, valor: Number(valor), data: new Date().toLocaleDateString(), user_id: user.id })
-    if (error) alert(error.message)
-    else { setNome(''); setProduto(''); setValor(''); buscarDividas() }
-  }
+  const paginasLegais = (
+    <LegalShell preview={preview} logado={Boolean(user)}>
+      <Routes>
+        <Route path="/privacidade" element={<PrivacyPolicyPage />} />
+        <Route
+          path="/lgpd"
+          element={
+            <LgpdPage
+              user={user}
+              preview={preview}
+              previewDados={previewDados}
+              billing={billing}
+              toast={toast}
+              onSair={sair}
+              onSalvarNome={preview ? null : auth.atualizarNome}
+            />
+          }
+        />
+        <Route path="/termos" element={<TermsPage preview={preview} />} />
+        <Route path="/reembolso" element={<RefundPolicyPage preview={preview} />} />
+      </Routes>
+    </LegalShell>
+  )
 
-  async function pagar(id) {
-    await supabase.from('dividas').delete().eq('id', id).eq('user_id', user.id)
-    buscarDividas()
-  }
+  let conteudo = null
 
-  if (!user) {
-    return (
-      <Login
-        email={email}
-        senha={senha}
-        onEmailChange={e => setEmail(e.target.value)}
-        onSenhaChange={e => setSenha(e.target.value)}
-        onEntrar={entrar}
-        onCadastrarConta={cadastrarConta}
+  if (telaCarregando && !rotaLegal) {
+    conteudo = (
+      <div className="tela-carregando">
+        <div className="spinner" />
+        <p>Carregando o Fiado Inteligente...</p>
+      </div>
+    )
+  } else if (rotaLegal) {
+    conteudo = paginasLegais
+  } else if (!preview && !supabaseConfigurado) {
+    conteudo = <ConfiguracaoPendente />
+  } else if (!preview && (senhaAtualizada || auth.recuperacao || location.pathname === '/redefinir-senha') && !pedirNovoLink) {
+    conteudo = (
+      <RedefinirSenhaPage
+        preview={preview}
+        estado={senhaAtualizada ? 'sucesso' : (auth.recuperacao || '')}
+        carregando={authCarregando}
+        erro={authErro}
+        onPedirOutro={() => {
+          limparRecuperacao()
+          setPedirNovoLink(true)
+          setAuthErro('')
+          setAuthAviso('')
+        }}
+        onVoltarLogin={async () => {
+          setSenhaAtualizada(false)
+          setPedirNovoLink(false)
+          setAuthErro('')
+          setAuthAviso('')
+          await auth.sair()
+          navigate('/', { replace: true })
+        }}
+        onIrPainel={() => {
+          setSenhaAtualizada(false)
+          limparRecuperacao()
+          navigate('/', { replace: true })
+        }}
+        onSalvar={async (senha) => {
+          setAuthCarregando(true)
+          setAuthErro('')
+          try {
+            await auth.redefinirSenha(senha)
+            setSenhaAtualizada(true)
+          } catch (error) {
+            setAuthErro(traduzirErroAuth(error.message))
+          } finally {
+            setAuthCarregando(false)
+          }
+        }}
       />
+    )
+  } else if (!user || pedirNovoLink) {
+    conteudo = (
+      <Login
+        preview={preview}
+        modoInicial={pedirNovoLink ? 'recuperar' : 'entrar'}
+        carregando={authCarregando}
+        erro={authErro}
+        aviso={authAviso}
+        esperaRecuperacao={esperaRecuperacao}
+        onRecuperar={async (email) => {
+          setAuthCarregando(true)
+          setAuthErro('')
+          setAuthAviso('')
+          try {
+            await auth.pedirRecuperacao(email)
+            setAuthAviso(MENSAGEM_RECUPERACAO_NEUTRA)
+          } catch (error) {
+            const espera = error.status === 429 ? (segundosDeEspera(error.message) || 60) : segundosDeEspera(error.message)
+            if (espera > 0) {
+              setEsperaRecuperacao(espera)
+              setAuthErro(`Muitos pedidos de link. Aguarde ${espera} segundos para enviar de novo.`)
+            } else {
+              setAuthErro(traduzirErroAuth(error.message))
+            }
+          } finally {
+            setAuthCarregando(false)
+          }
+        }}
+        onEntrar={async (email, senha) => {
+          setAuthCarregando(true)
+          setAuthErro('')
+          setAuthAviso('')
+          try {
+            await auth.entrar(email, senha)
+          } catch (error) {
+            setAuthErro(traduzirErroAuth(error.message))
+          } finally {
+            setAuthCarregando(false)
+          }
+        }}
+        onCadastrar={async (email, senha, nome, sobrenome) => {
+          setAuthCarregando(true)
+          setAuthErro('')
+          setAuthAviso('')
+          try {
+            const data = await auth.cadastrar(email, senha, nome, sobrenome)
+            const novoUsuario = data?.user || data?.session?.user
+            if (novoUsuario?.id) {
+              try {
+                await registrarConsentimento(novoUsuario.id, email)
+              } catch {
+                // consentimento local já foi aceito no formulário
+              }
+            }
+            if (data?.session) {
+              toast.mostrar('Conta criada. Você já pode usar o sistema.', 'sucesso')
+            } else {
+              setAuthAviso('Conta criada. Confirme o e-mail se chegar a mensagem e depois entre.')
+            }
+          } catch (error) {
+            setAuthErro(traduzirErroAuth(error.message))
+          } finally {
+            setAuthCarregando(false)
+          }
+        }}
+      />
+    )
+  } else {
+    conteudo = (
+      <Routes>
+        <Route
+          element={
+            <AppShell
+              user={user}
+              preview={preview}
+              fiado={fiado}
+              billing={billing}
+              onSair={sair}
+              onSalvarNome={preview ? null : auth.atualizarNome}
+            />
+          }
+        >
+          <Route path="/" element={<DividasPage fiado={fiado} billing={billing} toast={toast} preview={preview} />} />
+          <Route path="/clientes" element={<ClientesPage fiado={fiado} billing={billing} toast={toast} preview={preview} />} />
+          <Route path="/relatorios" element={<RelatoriosPage fiado={fiado} billing={billing} preview={preview} />} />
+          <Route path="/checkout" element={<CheckoutPage billing={billing} user={user} preview={preview} />} />
+          <Route
+            path="/pagamentos"
+            element={<PaymentsPage fiado={fiado} billing={billing} toast={toast} preview={preview} />}
+          />
+          <Route path="*" element={<Navigate to={comPreview('/', preview)} replace />} />
+        </Route>
+      </Routes>
     )
   }
 
   return (
-    <Dashboard
-      user={user}
-      nome={nome}
-      produto={produto}
-      valor={valor}
-      dividas={dividas}
-      onSair={sair}
-      onNomeChange={e => setNome(e.target.value)}
-      onProdutoChange={e => setProduto(e.target.value)}
-      onValorChange={e => setValor(e.target.value)}
-      onCadastrar={cadastrar}
-      onPagar={pagar}
-    />
+    <>
+      <SkipLink />
+      {conteudo}
+      <CookieConsentBanner preview={preview} />
+      <ToastStack toasts={toast.toasts} onRemover={toast.remover} />
+    </>
   )
 }
 

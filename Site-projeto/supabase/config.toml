@@ -1,0 +1,20 @@
+# Configuração local das Edge Functions do Fiado Inteligente.
+# O webhook do Mercado Pago não envia JWT do usuário, por isso verify_jwt fica falso só nele.
+
+[functions.mp-create-subscription]
+verify_jwt = true
+
+[functions.mp-cancel-subscription]
+verify_jwt = true
+
+[functions.mp-upgrade-subscription]
+verify_jwt = true
+
+[functions.mp-authorize-subscription]
+verify_jwt = true
+
+[functions.mp-webhook]
+verify_jwt = false
+
+[functions.delete-account]
+verify_jwt = true
