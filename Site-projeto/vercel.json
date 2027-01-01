@@ -1,5 +1,7 @@
 {
   "rewrites": [
+    { "source": "/sistema-de-fiado-online", "destination": "/sistema-de-fiado-online/index.html" },
+    { "source": "/sistema-de-fiado-pedras-de-fogo", "destination": "/sistema-de-fiado-pedras-de-fogo/index.html" },
     { "source": "/(.*)", "destination": "/index.html" }
   ],
   "headers": [
