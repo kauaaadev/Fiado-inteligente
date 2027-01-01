@@ -21,10 +21,28 @@ test('página local de SEO traz título, texto e dados estruturados sem script e
   assert.match(pagina, /href="\/termos"/)
   assert.match(pagina, /href="\/privacidade"/)
   assert.match(pagina, /href="\/reembolso"/)
+  assert.match(pagina, /href="\/seo-pagina\.css"/)
+  assert.match(pagina, /href="\/sistema-de-fiado-online"/)
+})
+
+test('página geral de SEO cobre o Brasil e aponta para a página local', () => {
+  const geral = readFileSync(new URL('../public/sistema-de-fiado-online/index.html', import.meta.url), 'utf8')
+  assert.match(geral, /<html lang="pt-BR">/)
+  assert.match(geral, /Sistema de Fiado Online Grátis \| Fiado Inteligente/)
+  assert.match(geral, /Sistema de fiado online para o seu comércio/)
+  assert.match(geral, /rel="canonical" href="https:\/\/fiado-inteligente\.vercel\.app\/sistema-de-fiado-online"/)
+  assert.match(geral, /"areaServed": "Brasil"/)
+  assert.match(geral, /"@type": "FAQPage"/)
+  assert.match(geral, /href="\/seo-pagina\.css"/)
+  assert.match(geral, /Atendimento em Pedras de Fogo – PB/)
+  assert.equal((geral.match(/<script/g) || []).length, 1)
+  assert.match(sitemap, /\/sistema-de-fiado-online/)
+  assert.match(vercel, /sistema-de-fiado-online\/index\.html/)
 })
 
 test('robots, sitemap e servidores publicam a página local', () => {
   assert.match(robots, /Sitemap: https:\/\/fiado-inteligente\.vercel\.app\/sitemap\.xml/)
+  assert.match(sitemap, /\/sistema-de-fiado-online/)
   assert.match(sitemap, /\/sistema-de-fiado-pedras-de-fogo/)
   assert.match(sitemap, /\/termos/)
   assert.match(sitemap, /\/privacidade/)

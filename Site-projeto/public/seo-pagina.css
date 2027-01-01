@@ -166,6 +166,13 @@ summary {
   font-weight: 700;
 }
 
+.link-local {
+  display: inline-block;
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
 .rodape {
   margin-top: 18px;
   padding: 16px 18px;
